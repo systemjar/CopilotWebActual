@@ -1,93 +1,32 @@
 ﻿@page "/empresas"
-@inject IEmpresaService EmpresaService
-@inject NavigationManager Navigation
-@inject ISnackbar Snackbar
-@inject IDialogService DialogService
-@using Application.DTOs
-@using Application.DTOs.Empresas
-@using Application.Interfaces.Empresas
 @using MudBlazor
+@inherits EmpresasBase
 
 <MudPaper Class="pa-4">
     <MudText Typo="Typo.h5">Listado de Empresas</MudText>
     <MudButton Color="Color.Primary" OnClick="NuevaEmpresa" Class="mb-4">Nueva Empresa</MudButton>
 
-    <MudTable Items="_empresas" ServerData="LoadEmpresas" RowsPerPageOptions="new int[] {5, 10, 20}" Bordered="true">
+    <MudTable Items="_empresas" ServerData="LoadEmpresas" RowsPerPageOptions="new int[] {5, 10, 20}" Bordered="true" Hover="true">
         <HeaderContent>
-            <MudTh>Id</MudTh>
-            <MudTh>NIT</MudTh>
-            <MudTh>Nombre</MudTh>
-            <MudTh>Acciones</MudTh>
+            <MudTh style="width: 5%;">Id</MudTh>
+            <MudTh style="width: 20%;">NIT</MudTh>
+            <MudTh style="width: 45%;">Nombre</MudTh>
+            <MudTh style="width: 30%;">Acciones</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd>@context.Id</MudTd>
             <MudTd>@context.NumeroNit</MudTd>
             <MudTd>@context.NombreEmpresa</MudTd>
             <MudTd>
-                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" OnClick="@(() => EditarEmpresa(context))" />
-                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => ConfirmarEliminacion(context.Id))" />
+                <MudButtonGroup Size="Size.Small">
+                    <MudTooltip Text="Editar empresa">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" OnClick="@(() => EditarEmpresa(context))" />
+                    </MudTooltip>
+                    <MudTooltip Text="Eliminar empresa">
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => ConfirmarEliminacion(context.Id))" />
+                    </MudTooltip>
+                </MudButtonGroup>
             </MudTd>
         </RowTemplate>
     </MudTable>
 </MudPaper>
-
-@code {
-    private List<EmpresaDto> _empresas = new();
-
-    private async Task<TableData<EmpresaDto>> LoadEmpresas(TableState state, CancellationToken cancellationToken)
-    {
-        var response = await EmpresaService.GetAllAsync();
-        if (response.IsSuccess)
-        {
-            var data = response.Result!;
-            var paged = data
-                .Skip(state.Page * state.PageSize)
-                .Take(state.PageSize)
-                .ToList();
-
-            return new TableData<EmpresaDto>
-            {
-                TotalItems = data.Count,
-                Items = paged
-            };
-        }
-
-        return new TableData<EmpresaDto>
-        {
-            TotalItems = 0,
-            Items = new List<EmpresaDto>()
-        };
-    }
-
-    private void NuevaEmpresa() => Navigation.NavigateTo("/empresas/nueva");
-    private void EditarEmpresa(EmpresaDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
-
-    private async Task ConfirmarEliminacion(int id)
-    {
-        var parameters = new DialogParameters
-        {
-            { "ContentText", "¿Estás seguro que deseas eliminar esta empresa?" },
-            { "ButtonText", "Eliminar" },
-            { "Color", Color.Error }
-        };
-
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
-        var dialog = await DialogService.ShowAsync<ConfirmDialog>("Confirmar eliminación", parameters, options);
-        var result = await dialog.Result;
-
-        if (result.Data is bool confirm && confirm)
-        {
-            var response = await EmpresaService.DeleteAsync(id);
-            if (response.IsSuccess)
-            {
-                Snackbar.Add("Empresa eliminada correctamente", Severity.Success);
-                _empresas.RemoveAll(e => e.Id == id);
-                StateHasChanged();
-            }
-            else
-            {
-                Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
-            }
-        }
-    }
-}

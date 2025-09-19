@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
+using Azure;
 using Domain.Common;
 using Domain.Entities.General;
 using Infrastucture.Data;
@@ -19,7 +20,7 @@ namespace Business.UseCases
             _logger = logger;
         }
 
-        public async Task<ActionResponse<List<EmpresaDto>>> GetAllAsync()
+        public async Task<ActionResponse<List<EmpresaDto>>> GetAllAsync(CancellationToken cancellationToken)
         {
             try
             {
@@ -30,14 +31,13 @@ namespace Business.UseCases
                         NumeroNit = e.NumeroNit,
                         NombreEmpresa = e.NombreEmpresa
                     })
-                    .ToListAsync();
+                    .ToListAsync(cancellationToken); // ← Aquí se usa el token
 
                 return ActionResponse<List<EmpresaDto>>.Success(empresas);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener empresas");
-                return ActionResponse<List<EmpresaDto>>.Failure("Error al obtener empresas");
+                return ActionResponse<List<EmpresaDto>>.Failure("Error al obtener empresas: " + ex.Message);
             }
         }
 

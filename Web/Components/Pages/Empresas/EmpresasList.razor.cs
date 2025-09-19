@@ -1,0 +1,89 @@
+using Application.DTOs.Empresas;
+using Application.Interfaces.Empresas;
+using Microsoft.AspNetCore.Components;
+using MudBlazor;
+using Web.Components.Pages;
+
+public partial class EmpresasBase : ComponentBase, IDisposable
+{
+    [Inject] protected IEmpresaService EmpresaService { get; set; } = default!;
+    [Inject] protected NavigationManager Navigation { get; set; } = default!;
+    [Inject] protected ISnackbar Snackbar { get; set; } = default!;
+    [Inject] protected IDialogService DialogService { get; set; } = default!;
+
+    protected List<EmpresaDto> _empresas = new();
+    private CancellationTokenSource _cts = new();
+    private bool _disposed;
+
+    protected override void OnInitialized()
+    {
+        _disposed = false;
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    protected async Task<TableData<EmpresaDto>> LoadEmpresas(TableState state, CancellationToken cancellationToken)
+    {
+        var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _cts.Token).Token;
+
+        var response = await EmpresaService.GetAllAsync(linkedToken); // ? Asegúrate que tu servicio acepte el token
+        if (linkedToken.IsCancellationRequested || !response.IsSuccess)
+        {
+            return new TableData<EmpresaDto> { TotalItems = 0, Items = new List<EmpresaDto>() };
+        }
+
+        var data = response.Result!;
+        var paged = data
+            .Skip(state.Page * state.PageSize)
+            .Take(state.PageSize)
+            .ToList();
+
+        return new TableData<EmpresaDto>
+        {
+            TotalItems = data.Count,
+            Items = paged
+        };
+    }
+
+    protected void NuevaEmpresa() => Navigation.NavigateTo("/empresas/nueva");
+
+    protected void EditarEmpresa(EmpresaDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
+
+    protected async Task ConfirmarEliminacion(int id)
+    {
+        var parameters = new DialogParameters
+        {
+            { "ContentText", "¿Estás seguro que deseas eliminar esta empresa?" },
+            { "ButtonText", "Eliminar" },
+            { "Color", Color.Error }
+        };
+
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+        var dialog = await DialogService.ShowAsync<ConfirmDialog>("Confirmar eliminación", parameters, options);
+        var result = await dialog.Result;
+
+        if (result.Data is bool confirm && confirm)
+        {
+            var response = await EmpresaService.DeleteAsync(id);
+            if (response.IsSuccess)
+            {
+                if (!_disposed)
+                {
+                    Snackbar.Add("Empresa eliminada correctamente", Severity.Success);
+                    _empresas.RemoveAll(e => e.Id == id);
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+            else
+            {
+                if (!_disposed)
+                    Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
+            }
+        }
+    }
+}

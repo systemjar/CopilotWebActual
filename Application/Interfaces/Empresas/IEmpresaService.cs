@@ -10,7 +10,7 @@ namespace Application.Interfaces.Empresas
 {
     public interface IEmpresaService
     {
-        Task<ActionResponse<List<EmpresaDto>>> GetAllAsync();
+        Task<ActionResponse<List<EmpresaDto>>> GetAllAsync(CancellationToken cancellationToken);
 
         Task<ActionResponse<EmpresaDto>> GetByIdAsync(int id);
 
