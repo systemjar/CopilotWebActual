@@ -11,7 +11,8 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     [Inject] protected ISnackbar Snackbar { get; set; } = default!;
     [Inject] protected IDialogService DialogService { get; set; } = default!;
 
-    protected List<EmpresaDto> _empresas = new();
+    protected List<EmpresaDetalleDto> _empresas = new();
+    private MudTable<EmpresaDetalleDto>? _tablaEmpresas;
     private CancellationTokenSource _cts = new();
     private bool _disposed;
 
@@ -27,14 +28,14 @@ public partial class EmpresasBase : ComponentBase, IDisposable
         _cts.Dispose();
     }
 
-    protected async Task<TableData<EmpresaDto>> LoadEmpresas(TableState state, CancellationToken cancellationToken)
+    protected async Task<TableData<EmpresaDetalleDto>> LoadEmpresas(TableState state, CancellationToken cancellationToken)
     {
         var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _cts.Token).Token;
 
         var response = await EmpresaService.GetAllAsync(linkedToken); // ? Asegúrate que tu servicio acepte el token
         if (linkedToken.IsCancellationRequested || !response.IsSuccess)
         {
-            return new TableData<EmpresaDto> { TotalItems = 0, Items = new List<EmpresaDto>() };
+            return new TableData<EmpresaDetalleDto> { TotalItems = 0, Items = new List<EmpresaDetalleDto>() };
         }
 
         var data = response.Result!;
@@ -43,7 +44,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
             .Take(state.PageSize)
             .ToList();
 
-        return new TableData<EmpresaDto>
+        return new TableData<EmpresaDetalleDto>
         {
             TotalItems = data.Count,
             Items = paged
@@ -52,7 +53,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
 
     protected void NuevaEmpresa() => Navigation.NavigateTo("/empresas/nueva");
 
-    protected void EditarEmpresa(EmpresaDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
+    protected void EditarEmpresa(EmpresaDetalleDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
 
     protected async Task ConfirmarEliminacion(int id)
     {
@@ -67,7 +68,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
         var dialog = await DialogService.ShowAsync<ConfirmDialog>("Confirmar eliminación", parameters, options);
         var result = await dialog.Result;
 
-        if (result.Data is bool confirm && confirm)
+        if (result != null && result.Data is bool confirm && confirm)
         {
             var response = await EmpresaService.DeleteAsync(id);
             if (response.IsSuccess)

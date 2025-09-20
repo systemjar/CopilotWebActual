@@ -1,8 +1,11 @@
+using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Application.Validators.Empresas;
 using Business.UseCases;
+using Domain.Repositories.Empresas;
 using FluentValidation;
 using Infrastucture.Data;
+using Infrastucture.Persistence.Repositories.Empresas;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using Web.Components;
@@ -19,7 +22,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Servicios
 builder.Services.AddScoped<IEmpresaService, EmpresaService>();
-builder.Services.AddValidatorsFromAssemblyContaining<EmpresaDtoValidator>();
+builder.Services.AddScoped<IValidator<CrearEmpresaDto>, CrearEmpresaDtoValidator>();
+builder.Services.AddScoped<IValidator<ActualizarEmpresaDto>, ActualizarEmpresaDtoValidator>();
+
+//Repositorios
+builder.Services.AddScoped<IEmpresaRepository, EmpresaRepository>();
 
 // MudBlazor
 builder.Services.AddMudServices();

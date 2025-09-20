@@ -10,13 +10,13 @@ namespace Application.Interfaces.Empresas
 {
     public interface IEmpresaService
     {
-        Task<ActionResponse<List<EmpresaDto>>> GetAllAsync(CancellationToken cancellationToken);
+        Task<ActionResponse<List<EmpresaDetalleDto>>> GetAllAsync(CancellationToken cancellationToken);
 
-        Task<ActionResponse<EmpresaDto>> GetByIdAsync(int id);
+        Task<ActionResponse<EmpresaDetalleDto>> GetByIdAsync(int id);
 
-        Task<ActionResponse<EmpresaDto>> CreateAsync(EmpresaDto empresa);
+        Task<ActionResponse<EmpresaDetalleDto>> CreateAsync(CrearEmpresaDto empresa);
 
-        Task<ActionResponse<EmpresaDto>> UpdateAsync(EmpresaDto empresa);
+        Task<ActionResponse<EmpresaDetalleDto>> UpdateAsync(ActualizarEmpresaDto empresa);
 
         Task<ActionResponse<bool>> DeleteAsync(int id);
     }

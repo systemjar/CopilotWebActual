@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domain.Common
 {
@@ -13,6 +9,7 @@ namespace Domain.Common
         public List<string>? ErrorDetails { get; set; }
         public T? Result { get; set; }
         public int StatusCode { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
         public static ActionResponse<T> Success(T result, int statusCode = 200) => new()
         {
@@ -26,6 +23,14 @@ namespace Domain.Common
             IsSuccess = false,
             ErrorMessage = error,
             ErrorDetails = details,
+            StatusCode = statusCode
+        };
+
+        public static ActionResponse<T> FailureFromException(Exception ex, int statusCode = 500) => new()
+        {
+            IsSuccess = false,
+            ErrorMessage = ex.Message,
+            ErrorDetails = ex.StackTrace is not null ? new List<string> { ex.StackTrace } : null,
             StatusCode = statusCode
         };
     }

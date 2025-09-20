@@ -1,0 +1,50 @@
+using Application.DTOs.Empresas;
+using Microsoft.AspNetCore.Components;
+using MudBlazor;
+
+namespace Web.Components.Pages.Empresas
+{
+    public partial class EmpresasEdit
+    {
+        [Parameter] public int Id { get; set; }
+        private ActualizarEmpresaDto _empresa = new();
+        private MudForm? _form;
+
+        protected override async Task OnInitializedAsync()
+        {
+            var response = await EmpresaService.GetByIdAsync(Id);
+            if (response.IsSuccess && response.Result is not null)
+            {
+                _empresa = response.Result;
+            }
+            else
+            {
+                Snackbar.Add("Empresa no encontrada", Severity.Warning);
+                Navigation.NavigateTo("/empresas");
+            }
+        }
+
+        private async Task Actualizar()
+        {
+            if (_form == null)
+                return;
+
+            await _form.Validate();
+            if (_form.IsValid)
+            {
+                var response = await EmpresaService.UpdateAsync(_empresa);
+                if (response.IsSuccess)
+                {
+                    Snackbar.Add("Empresa actualizada correctamente", Severity.Success);
+                    Navigation.NavigateTo("/empresas");
+                }
+                else
+                {
+                    Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
+                }
+            }
+        }
+
+        private void Cancelar() => Navigation.NavigateTo("/empresas");
+    }
+}

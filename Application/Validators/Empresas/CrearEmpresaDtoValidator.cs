@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace Application.Validators.Empresas
 {
-    public class EmpresaDtoValidator : AbstractValidator<EmpresaDto>
+    public class CrearEmpresaDtoValidator : AbstractValidator<CrearEmpresaDto>
     {
-        public EmpresaDtoValidator()
+        public CrearEmpresaDtoValidator()
         {
             RuleFor(x => x.NumeroNit)
                 .NotEmpty().WithMessage("El NIT es obligatorio")
@@ -19,6 +19,9 @@ namespace Application.Validators.Empresas
             RuleFor(x => x.NombreEmpresa)
                 .NotEmpty().WithMessage("El nombre es obligatorio")
                 .MaximumLength(100).WithMessage("Máximo 100 caracteres");
+
+            //RuleFor(x => x.Activa)
+            //    .NotNull().WithMessage("Debe indicar si la empresa está activa");
         }
     }
 }

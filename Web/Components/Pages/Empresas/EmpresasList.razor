@@ -8,15 +8,16 @@
 
     <MudTable Items="_empresas" ServerData="LoadEmpresas" RowsPerPageOptions="new int[] {5, 10, 20}" Bordered="true" Hover="true">
         <HeaderContent>
-            <MudTh style="width: 5%;">Id</MudTh>
-            <MudTh style="width: 20%;">NIT</MudTh>
+            <MudTh style="width: 25%;">NIT</MudTh>
             <MudTh style="width: 45%;">Nombre</MudTh>
-            <MudTh style="width: 30%;">Acciones</MudTh>
+            <MudTh style="width: 10%;">Estado</MudTh>
+            <MudTh style="width: 20%;">Acciones</MudTh>
         </HeaderContent>
         <RowTemplate>
-            <MudTd>@context.Id</MudTd>
             <MudTd>@context.NumeroNit</MudTd>
             <MudTd>@context.NombreEmpresa</MudTd>
+@*             <MudTd>@context.Activa</MudTd>
+ *@            <MudTd>@(context.Activa ? "Activa" : "Inactiva")</MudTd>
             <MudTd>
                 <MudButtonGroup Size="Size.Small">
                     <MudTooltip Text="Editar empresa">

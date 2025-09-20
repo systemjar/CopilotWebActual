@@ -1,45 +1,28 @@
 ﻿@page "/empresas/nueva"
-@inject IEmpresaService EmpresaService
-@inject NavigationManager Navigation
-@inject ISnackbar Snackbar
-@using Application.DTOs
 @using Application.DTOs.Empresas
-@using Application.Interfaces.Empresas
 @using MudBlazor
+@inherits CrearEmpresaBase
 
 <MudPaper Class="pa-4">
     <MudText Typo="Typo.h5">Nueva Empresa</MudText>
 
-    <MudForm @ref="_form">
-        <MudTextField @bind-Value="_empresa.NumeroNit" Label="Número NIT" Required="true" />
-        <MudTextField @bind-Value="_empresa.NombreEmpresa" Label="Nombre Empresa" Required="true" />
+    <MudForm @ref="_form" Model="_model" Validated="OnValidated">
+        <MudTextField @bind-Value="_model.NumeroNit" Label="Número NIT" Required="true" />
+        <MudTextField @bind-Value="_model.NombreEmpresa" Label="Nombre de la Empresa" Required="true" />
 
-        <MudButton Color="Color.Primary" OnClick="Guardar">Guardar</MudButton>
+@*         <MudCheckBox T="bool" @bind-Checked="_model.Activa" Label="Empresa Activa" />
+ *@
+
+        <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_model.Activa">
+            <MudSelectItem Value="true">Activa</MudSelectItem>
+            <MudSelectItem Value="false">Inactiva</MudSelectItem>
+        </MudSelect>
+
+@*         <MudChip T="string" Color="@(_model.Activa? Color.Success: Color.Default)" Variant="Variant.Filled">
+            Estado: @_model.Activa
+        </MudChip> *@
+
+        <MudButton Color="Color.Primary" OnClick="GuardarEmpresa" Disabled="@_guardando">Guardar</MudButton>
         <MudButton Color="Color.Secondary" OnClick="Cancelar">Cancelar</MudButton>
     </MudForm>
 </MudPaper>
-
-@code {
-    private EmpresaDto _empresa = new();
-    private MudForm _form;
-
-    private async Task Guardar()
-    {
-        await _form.Validate();
-        if (_form.IsValid)
-        {
-            var response = await EmpresaService.CreateAsync(_empresa);
-            if (response.IsSuccess)
-            {
-                Snackbar.Add("Empresa creada exitosamente", Severity.Success);
-                Navigation.NavigateTo("/empresas");
-            }
-            else
-            {
-                Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
-            }
-        }
-    }
-
-    private void Cancelar() => Navigation.NavigateTo("/empresas");
-}

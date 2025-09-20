@@ -1,113 +1,156 @@
 ﻿using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
-using Azure;
 using Domain.Common;
 using Domain.Entities.General;
-using Infrastucture.Data;
-using Microsoft.EntityFrameworkCore;
+using Domain.Repositories.Empresas;
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 
 namespace Business.UseCases
 {
     public class EmpresaService : IEmpresaService
     {
-        private readonly AppDbContext _context;
+        private readonly IEmpresaRepository _repo;
+        private readonly IValidator<CrearEmpresaDto> _crearValidator;
+        private readonly IValidator<ActualizarEmpresaDto> _actualizarValidator;
         private readonly ILogger<EmpresaService> _logger;
 
-        public EmpresaService(AppDbContext context, ILogger<EmpresaService> logger)
+        public EmpresaService(
+            IEmpresaRepository repo,
+            IValidator<CrearEmpresaDto> crearValidator,
+            IValidator<ActualizarEmpresaDto> actualizarValidator,
+            ILogger<EmpresaService> logger)
         {
-            _context = context;
+            _repo = repo;
+            _crearValidator = crearValidator;
+            _actualizarValidator = actualizarValidator;
             _logger = logger;
         }
 
-        public async Task<ActionResponse<List<EmpresaDto>>> GetAllAsync(CancellationToken cancellationToken)
+        public async Task<ActionResponse<List<EmpresaDetalleDto>>> GetAllAsync(CancellationToken cancellationToken)
         {
             try
             {
-                var empresas = await _context.Empresas
-                    .Select(e => new EmpresaDto
-                    {
-                        Id = e.Id,
-                        NumeroNit = e.NumeroNit,
-                        NombreEmpresa = e.NombreEmpresa
-                    })
-                    .ToListAsync(cancellationToken); // ← Aquí se usa el token
+                var empresas = await _repo.GetAllAsync(cancellationToken);
 
-                return ActionResponse<List<EmpresaDto>>.Success(empresas);
+                var resultado = empresas.Select(e => new EmpresaDetalleDto
+                {
+                    Id = e.Id,
+                    NumeroNit = e.NumeroNit,
+                    NombreEmpresa = e.NombreEmpresa,
+                    Activa = e.Activa
+                }).ToList();
+
+                return ActionResponse<List<EmpresaDetalleDto>>.Success(resultado);
             }
             catch (Exception ex)
             {
-                return ActionResponse<List<EmpresaDto>>.Failure("Error al obtener empresas: " + ex.Message);
+                _logger.LogError(ex, "Error al obtener listado de empresas");
+                return ActionResponse<List<EmpresaDetalleDto>>.Failure("Error interno");
             }
         }
 
-        public async Task<ActionResponse<EmpresaDto>> GetByIdAsync(int id)
+        public async Task<ActionResponse<EmpresaDetalleDto>> GetByIdAsync(int id)
         {
             try
             {
-                var empresa = await _context.Empresas.FindAsync(id);
-                if (empresa == null)
-                    return ActionResponse<EmpresaDto>.Failure("Empresa no encontrada", 404);
+                var empresa = await _repo.GetByIdAsync(id);
+                if (empresa is null)
+                    return ActionResponse<EmpresaDetalleDto>.Failure("Empresa no encontrada", 404);
 
-                var dto = new EmpresaDto
+                var dto = new EmpresaDetalleDto
                 {
                     Id = empresa.Id,
                     NumeroNit = empresa.NumeroNit,
-                    NombreEmpresa = empresa.NombreEmpresa
+                    NombreEmpresa = empresa.NombreEmpresa,
+                    Activa = empresa.Activa
                 };
 
-                return ActionResponse<EmpresaDto>.Success(dto);
+                return ActionResponse<EmpresaDetalleDto>.Success(dto);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error al obtener empresa con ID {id}");
-                return ActionResponse<EmpresaDto>.Failure("Error al obtener empresa");
+                return ActionResponse<EmpresaDetalleDto>.Failure("Error interno");
             }
         }
 
-        public async Task<ActionResponse<EmpresaDto>> CreateAsync(EmpresaDto empresaDto)
+        public async Task<ActionResponse<EmpresaDetalleDto>> CreateAsync(CrearEmpresaDto dto)
         {
             try
             {
+                await _crearValidator.ValidateAndThrowAsync(dto);
+
                 var empresa = new Empresa
                 {
-                    NumeroNit = empresaDto.NumeroNit,
-                    NombreEmpresa = empresaDto.NombreEmpresa
+                    NumeroNit = dto.NumeroNit,
+                    NombreEmpresa = dto.NombreEmpresa,
+                    Activa = dto.Activa
                 };
 
-                _context.Empresas.Add(empresa);
-                await _context.SaveChangesAsync();
+                var creada = await _repo.CreateAsync(empresa);
 
-                empresaDto.Id = empresa.Id;
-                return ActionResponse<EmpresaDto>.Success(empresaDto, 201);
+                _logger.LogInformation("Empresa creada: {Nombre} - NIT: {Nit}", dto.NombreEmpresa, dto.NumeroNit);
+
+                var resultado = new EmpresaDetalleDto
+                {
+                    Id = creada.Id,
+                    NumeroNit = creada.NumeroNit,
+                    NombreEmpresa = creada.NombreEmpresa,
+                    Activa = creada.Activa
+                };
+
+                return ActionResponse<EmpresaDetalleDto>.Success(resultado, 201);
+            }
+            catch (ValidationException ex)
+            {
+                _logger.LogWarning("Validación fallida al crear empresa: {Errores}", ex.Errors);
+                return ActionResponse<EmpresaDetalleDto>.Failure("Error de validación");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al crear empresa");
-                return ActionResponse<EmpresaDto>.Failure("Error al crear empresa");
+                _logger.LogError(ex, "Error inesperado al crear empresa");
+                return ActionResponse<EmpresaDetalleDto>.Failure("Error interno");
             }
         }
 
-        public async Task<ActionResponse<EmpresaDto>> UpdateAsync(EmpresaDto empresaDto)
+        public async Task<ActionResponse<EmpresaDetalleDto>> UpdateAsync(ActualizarEmpresaDto dto)
         {
             try
             {
-                var empresa = await _context.Empresas.FindAsync(empresaDto.Id);
-                if (empresa == null)
-                    return ActionResponse<EmpresaDto>.Failure("Empresa no encontrada", 404);
+                await _actualizarValidator.ValidateAndThrowAsync(dto);
 
-                empresa.NumeroNit = empresaDto.NumeroNit;
-                empresa.NombreEmpresa = empresaDto.NombreEmpresa;
+                var empresa = await _repo.GetByIdAsync(dto.Id);
+                if (empresa is null)
+                    return ActionResponse<EmpresaDetalleDto>.Failure("Empresa no encontrada", 404);
 
-                _context.Empresas.Update(empresa);
-                await _context.SaveChangesAsync();
+                empresa.NumeroNit = dto.NumeroNit;
+                empresa.NombreEmpresa = dto.NombreEmpresa;
+                empresa.Activa = dto.Activa;
 
-                return ActionResponse<EmpresaDto>.Success(empresaDto);
+                var actualizada = await _repo.UpdateAsync(empresa);
+
+                _logger.LogInformation("Empresa actualizada: {Id} - {Nombre}", dto.Id, dto.NombreEmpresa);
+
+                var resultado = new EmpresaDetalleDto
+                {
+                    Id = actualizada.Id,
+                    NumeroNit = actualizada.NumeroNit,
+                    NombreEmpresa = actualizada.NombreEmpresa,
+                    Activa = actualizada.Activa
+                };
+
+                return ActionResponse<EmpresaDetalleDto>.Success(resultado);
+            }
+            catch (ValidationException ex)
+            {
+                _logger.LogWarning("Validación fallida al actualizar empresa: {Errores}", ex.Errors);
+                return ActionResponse<EmpresaDetalleDto>.Failure("Error de validación");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Error al actualizar empresa con ID {empresaDto.Id}");
-                return ActionResponse<EmpresaDto>.Failure("Error al actualizar empresa");
+                _logger.LogError(ex, $"Error al actualizar empresa con ID {dto.Id}");
+                return ActionResponse<EmpresaDetalleDto>.Failure("Error interno");
             }
         }
 
@@ -115,19 +158,17 @@ namespace Business.UseCases
         {
             try
             {
-                var empresa = await _context.Empresas.FindAsync(id);
-                if (empresa == null)
+                var eliminada = await _repo.DeleteAsync(id);
+                if (!eliminada)
                     return ActionResponse<bool>.Failure("Empresa no encontrada", 404);
 
-                _context.Empresas.Remove(empresa);
-                await _context.SaveChangesAsync();
-
+                _logger.LogInformation("Empresa eliminada: ID {Id}", id);
                 return ActionResponse<bool>.Success(true);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error al eliminar empresa con ID {id}");
-                return ActionResponse<bool>.Failure("Error al eliminar empresa");
+                return ActionResponse<bool>.Failure("Error interno");
             }
         }
     }

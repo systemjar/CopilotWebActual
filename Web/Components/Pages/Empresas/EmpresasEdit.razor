@@ -13,48 +13,12 @@
     <MudForm @ref="_form">
         <MudTextField @bind-Value="_empresa.NumeroNit" Label="Número NIT" Required="true" />
         <MudTextField @bind-Value="_empresa.NombreEmpresa" Label="Nombre Empresa" Required="true" />
-
+        <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_empresa.Activa">
+            <MudSelectItem Value="true">Activa</MudSelectItem>
+            <MudSelectItem Value="false">Inactiva</MudSelectItem>
+        </MudSelect>
         <MudButton Color="Color.Primary" OnClick="Actualizar">Actualizar</MudButton>
         <MudButton Color="Color.Secondary" OnClick="Cancelar">Cancelar</MudButton>
     </MudForm>
 </MudPaper>
 
-@code {
-    [Parameter] public int Id { get; set; }
-    private EmpresaDto _empresa = new();
-    private MudForm _form;
-
-    protected override async Task OnInitializedAsync()
-    {
-        var response = await EmpresaService.GetByIdAsync(Id);
-        if (response.IsSuccess && response.Result is not null)
-        {
-            _empresa = response.Result;
-        }
-        else
-        {
-            Snackbar.Add("Empresa no encontrada", Severity.Warning);
-            Navigation.NavigateTo("/empresas");
-        }
-    }
-
-    private async Task Actualizar()
-    {
-        await _form.Validate();
-        if (_form.IsValid)
-        {
-            var response = await EmpresaService.UpdateAsync(_empresa);
-            if (response.IsSuccess)
-            {
-                Snackbar.Add("Empresa actualizada correctamente", Severity.Success);
-                Navigation.NavigateTo("/empresas");
-            }
-            else
-            {
-                Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
-            }
-        }
-    }
-
-    private void Cancelar() => Navigation.NavigateTo("/empresas");
-}

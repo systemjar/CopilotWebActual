@@ -11,5 +11,6 @@ namespace Domain.Entities.General
         public int Id { get; set; }
         public string NumeroNit { get; set; } = string.Empty;
         public string NombreEmpresa { get; set; } = string.Empty;
+        public bool Activa { get; set; }
     }
 }

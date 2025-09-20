@@ -1,6 +1,6 @@
 ﻿@using MudBlazor
-@inject IMudDialogInstance MudDialog
-
+@* @inject IMudDialogInstance MudDialog
+ *@
 <MudDialog>
     <DialogContent>
         <MudText>@ContentText</MudText>
@@ -15,6 +15,7 @@
     [Parameter] public string ContentText { get; set; } = "¿Confirmar acción?";
     [Parameter] public string ButtonText { get; set; } = "Aceptar";
     [Parameter] public Color Color { get; set; } = Color.Primary;
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
 
     void Confirmar() => MudDialog.Close(DialogResult.Ok(true));
     void Cancelar() => MudDialog.Cancel();

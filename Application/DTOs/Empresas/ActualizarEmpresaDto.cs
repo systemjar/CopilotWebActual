@@ -6,10 +6,8 @@ using System.Threading.Tasks;
 
 namespace Application.DTOs.Empresas
 {
-    public class EmpresaDto
+    public class ActualizarEmpresaDto : CrearEmpresaDto
     {
         public int Id { get; set; }
-        public string NumeroNit { get; set; } = string.Empty;
-        public string NombreEmpresa { get; set; } = string.Empty;
     }
 }
