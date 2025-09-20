@@ -1,12 +1,18 @@
 ﻿@page "/empresas"
 @using MudBlazor
 @inherits EmpresasBase
+@using Application.DTOs.Empresas
 
 <MudPaper Class="pa-4">
     <MudText Typo="Typo.h5">Listado de Empresas</MudText>
     <MudButton Color="Color.Primary" OnClick="NuevaEmpresa" Class="mb-4">Nueva Empresa</MudButton>
 
-    <MudTable Items="_empresas" ServerData="LoadEmpresas" RowsPerPageOptions="new int[] {5, 10, 20}" Bordered="true" Hover="true">
+    <MudTable T="EmpresaDetalleDto"
+              ServerData="LoadEmpresas"
+              @ref="_tablaEmpresas"
+              RowsPerPageOptions="new int[] {5, 10, 20}"
+              Bordered="true"
+              Hover="true">
         <HeaderContent>
             <MudTh style="width: 25%;">NIT</MudTh>
             <MudTh style="width: 45%;">Nombre</MudTh>
@@ -16,8 +22,7 @@
         <RowTemplate>
             <MudTd>@context.NumeroNit</MudTd>
             <MudTd>@context.NombreEmpresa</MudTd>
-@*             <MudTd>@context.Activa</MudTd>
- *@            <MudTd>@(context.Activa ? "Activa" : "Inactiva")</MudTd>
+            <MudTd>@(context.Activa ? "Activa" : "Inactiva")</MudTd>
             <MudTd>
                 <MudButtonGroup Size="Size.Small">
                     <MudTooltip Text="Editar empresa">

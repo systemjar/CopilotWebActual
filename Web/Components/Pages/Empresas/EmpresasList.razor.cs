@@ -12,7 +12,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     [Inject] protected IDialogService DialogService { get; set; } = default!;
 
     protected List<EmpresaDetalleDto> _empresas = new();
-    private MudTable<EmpresaDetalleDto>? _tablaEmpresas;
+    protected MudTable<EmpresaDetalleDto>? _tablaEmpresas;
     private CancellationTokenSource _cts = new();
     private bool _disposed;
 
@@ -76,8 +76,10 @@ public partial class EmpresasBase : ComponentBase, IDisposable
                 if (!_disposed)
                 {
                     Snackbar.Add("Empresa eliminada correctamente", Severity.Success);
-                    _empresas.RemoveAll(e => e.Id == id);
-                    await InvokeAsync(StateHasChanged);
+                    if (_tablaEmpresas is not null)
+                    {
+                        await _tablaEmpresas.ReloadServerData();
+                    }
                 }
             }
             else

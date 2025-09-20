@@ -15,7 +15,15 @@ namespace Web.Components.Pages.Empresas
             var response = await EmpresaService.GetByIdAsync(Id);
             if (response.IsSuccess && response.Result is not null)
             {
-                _empresa = response.Result;
+                var detalle = response.Result;
+
+                _empresa = new ActualizarEmpresaDto
+                {
+                    Id = detalle.Id,
+                    NumeroNit = detalle.NumeroNit,
+                    NombreEmpresa = detalle.NombreEmpresa,
+                    Activa = detalle.Activa
+                };
             }
             else
             {

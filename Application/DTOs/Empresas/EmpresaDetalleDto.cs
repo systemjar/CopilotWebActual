@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Application.DTOs.Empresas
+﻿namespace Application.DTOs.Empresas
 {
-    public class EmpresaDetalleDto : ActualizarEmpresaDto
+    public class EmpresaDetalleDto
     {
-        public DateTime FechaCreacion { get; set; }  // opcional si lo manejas
+        public int Id { get; set; }
+        public string NumeroNit { get; set; } = string.Empty;
+        public string NombreEmpresa { get; set; } = string.Empty;
+        public bool Activa { get; set; }
     }
 }
