@@ -10,10 +10,11 @@
     <MudTable T="EmpresaDetalleDto"
               ServerData="LoadEmpresas"
               @ref="_tablaEmpresas"
-              RowsPerPageOptions="new int[] {5, 10, 20}"
               RowsPerPage="5"
+              RowsPerPageOptions="new int[] {5, 10, 20}"
               Bordered="true"
               Hover="true"
+              Elevation="1"
               Style="min-height: 300px;">
 
         <HeaderContent>
@@ -22,6 +23,7 @@
             <MudTh style="width: 10%;">Estado</MudTh>
             <MudTh style="width: 20%;">Acciones</MudTh>
         </HeaderContent>
+
         <RowTemplate>
             <MudTd>@context.NumeroNit</MudTd>
             <MudTd>@context.NombreEmpresa</MudTd>
@@ -37,5 +39,8 @@
                 </MudButtonGroup>
             </MudTd>
         </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
     </MudTable>
 </MudPaper>

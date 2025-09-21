@@ -18,6 +18,10 @@ namespace Domain.Repositories.Genericos
 
         Task<bool> DeleteAsync(Guid id);
 
+        Task<List<T>> GetPagedAsync(int page, int pageSize, CancellationToken token);
+
+        Task<int> CountAsync(CancellationToken token);
+
         IQueryable<T> AsQueryable();
     }
 }

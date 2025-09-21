@@ -32,34 +32,29 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     {
         try
         {
-            var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _cts.Token).Token;
+            var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken).Token;
 
-            var response = await EmpresaService.GetEmpresasAsync(linkedToken); // ? Asegúrate que tu servicio acepte el token
-            if (linkedToken.IsCancellationRequested || !response.IsSuccess)
+            Console.WriteLine($"[Componente] Recibido Page: {state.Page}, PageSize: {state.PageSize}");
+
+            var response = await EmpresaService.GetEmpresasAsync(state.Page, state.PageSize, linkedToken);
+
+            if (!response.IsSuccess || linkedToken.IsCancellationRequested)
             {
                 return new TableData<EmpresaDetalleDto> { TotalItems = 0, Items = new List<EmpresaDetalleDto>() };
             }
 
-            var data = response.Result!;
-            var paged = data
-                .Skip(state.Page * state.PageSize)
-                .Take(state.PageSize)
-                .ToList();
+            Console.WriteLine($"[Componente] TotalItems: {response.TotalCount}, Devueltos: {response.Result!.Count}");
 
             return new TableData<EmpresaDetalleDto>
             {
-                TotalItems = data.Count,
-                Items = paged
+                TotalItems = response.TotalCount,
+                Items = response.Result!
             };
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error en LoadEmpresas: {ex.Message}");
-            return new TableData<EmpresaDetalleDto>
-            {
-                TotalItems = 0,
-                Items = new List<EmpresaDetalleDto>()
-            };
+            return new TableData<EmpresaDetalleDto> { TotalItems = 0, Items = new List<EmpresaDetalleDto>() };
         }
     }
 

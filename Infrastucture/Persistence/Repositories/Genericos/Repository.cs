@@ -50,6 +50,19 @@ namespace Infrastructure.Persistence.Repositories.Genericos
             return true;
         }
 
+        public async Task<List<T>> GetPagedAsync(int page, int pageSize, CancellationToken token)
+        {
+            return await _dbSet
+                .Skip(page * pageSize)
+                .Take(pageSize)
+                .ToListAsync(token);
+        }
+
+        public async Task<int> CountAsync(CancellationToken token)
+        {
+            return await _dbSet.CountAsync(token);
+        }
+
         public IQueryable<T> AsQueryable() => _dbSet.AsQueryable();
     }
 }

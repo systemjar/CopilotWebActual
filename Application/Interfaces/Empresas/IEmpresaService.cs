@@ -10,7 +10,7 @@ namespace Application.Interfaces.Empresas
 
         Task<ActionResponse<EmpresaDetalleDto>> UpdateAsync(ActualizarEmpresaDto empresa);
 
-        Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(CancellationToken cancellationToken);
+        Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, CancellationToken token);
 
         Task<ActionResponse<EmpresaDetalleDto>> GetEmpresaByIdAsync(Guid id);
 

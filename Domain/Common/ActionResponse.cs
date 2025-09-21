@@ -11,10 +11,14 @@ namespace Domain.Common
         public int StatusCode { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
-        public static ActionResponse<T> Success(T result, int statusCode = 200) => new()
+        // ✅ Nueva propiedad para paginación
+        public int TotalCount { get; set; }
+
+        public static ActionResponse<T> Success(T result, int totalCount = 0, int statusCode = 200) => new()
         {
             IsSuccess = true,
             Result = result,
+            TotalCount = totalCount,
             StatusCode = statusCode
         };
 
