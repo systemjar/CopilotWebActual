@@ -1,23 +1,19 @@
 ﻿using Application.DTOs.Empresas;
+using Application.Interfaces.Genericos;
 using Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Interfaces.Empresas
 {
     public interface IEmpresaService
     {
-        Task<ActionResponse<List<EmpresaDetalleDto>>> GetAllAsync(CancellationToken cancellationToken);
-
-        Task<ActionResponse<EmpresaDetalleDto>> GetByIdAsync(int id);
-
         Task<ActionResponse<EmpresaDetalleDto>> CreateAsync(CrearEmpresaDto empresa);
 
         Task<ActionResponse<EmpresaDetalleDto>> UpdateAsync(ActualizarEmpresaDto empresa);
 
-        Task<ActionResponse<bool>> DeleteAsync(int id);
+        Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(CancellationToken cancellationToken);
+
+        Task<ActionResponse<EmpresaDetalleDto>> GetEmpresaByIdAsync(Guid id);
+
+        Task<ActionResponse<bool>> DeleteEmpresaAsync(Guid id);
     }
 }

@@ -15,7 +15,7 @@ namespace Application.Validators.Empresas
             Include(new CrearEmpresaDtoValidator());
 
             RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage("El Id debe ser válido");
+                .NotEmpty().WithMessage("El Id no puede estar vacío");
         }
     }
 }

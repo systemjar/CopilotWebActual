@@ -21,7 +21,7 @@
 		<ProjectReference Include="..\Application\Application.csproj" />
 		<ProjectReference Include="..\Businnes\Businnes.csproj" />
 		<ProjectReference Include="..\Domain\Domain.csproj" />
-		<ProjectReference Include="..\Infrastucture\Infrastucture.csproj" />
+		<ProjectReference Include="..\Infrastucture\Infrastructure.csproj" />
 	</ItemGroup>
 
 </Project>

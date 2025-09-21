@@ -1,22 +1,10 @@
-﻿using Domain.Entities.General;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Domain.Entities.Empresas;
+using Domain.Repositories.Genericos;
 
 namespace Domain.Repositories.Empresas
 {
-    public interface IEmpresaRepository
+    public interface IEmpresaRepository : IRepository<Empresa>
     {
-        Task<List<Empresa>> GetAllAsync(CancellationToken cancellationToken);
-
-        Task<Empresa?> GetByIdAsync(int id);
-
-        Task<Empresa> CreateAsync(Empresa empresa);
-
-        Task<Empresa> UpdateAsync(Empresa empresa);
-
-        Task<bool> DeleteAsync(int id);
+        Task<Empresa?> GetByNitAsync(string numeroNit);
     }
 }

@@ -10,17 +10,19 @@
         <MudTextField @bind-Value="_model.NumeroNit" Label="Número NIT" Required="true" />
         <MudTextField @bind-Value="_model.NombreEmpresa" Label="Nombre de la Empresa" Required="true" />
 
-@*         <MudCheckBox T="bool" @bind-Checked="_model.Activa" Label="Empresa Activa" />
- *@
-
         <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_model.Activa">
             <MudSelectItem Value="true">Activa</MudSelectItem>
             <MudSelectItem Value="false">Inactiva</MudSelectItem>
         </MudSelect>
 
-@*         <MudChip T="string" Color="@(_model.Activa? Color.Success: Color.Default)" Variant="Variant.Filled">
-            Estado: @_model.Activa
-        </MudChip> *@
+        <MudChip T="string" Color="@(_model.Activa ? Color.Success : Color.Default)" Variant="Variant.Filled" Class="mt-2">
+              Estado: @(_model.Activa ? "Activa" : "Inactiva")
+        </MudChip>
+
+        @if (_guardando)
+        {
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Medium" Class="mb-4" />
+        }
 
         <MudButton Color="Color.Primary" OnClick="GuardarEmpresa" Disabled="@_guardando">Guardar</MudButton>
         <MudButton Color="Color.Secondary" OnClick="Cancelar">Cancelar</MudButton>

@@ -8,6 +8,6 @@ namespace Application.DTOs.Empresas
 {
     public class ActualizarEmpresaDto : CrearEmpresaDto
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
     }
 }

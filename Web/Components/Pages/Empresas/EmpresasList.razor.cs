@@ -30,39 +30,51 @@ public partial class EmpresasBase : ComponentBase, IDisposable
 
     protected async Task<TableData<EmpresaDetalleDto>> LoadEmpresas(TableState state, CancellationToken cancellationToken)
     {
-        var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _cts.Token).Token;
-
-        var response = await EmpresaService.GetAllAsync(linkedToken); // ? Asegúrate que tu servicio acepte el token
-        if (linkedToken.IsCancellationRequested || !response.IsSuccess)
+        try
         {
-            return new TableData<EmpresaDetalleDto> { TotalItems = 0, Items = new List<EmpresaDetalleDto>() };
+            var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _cts.Token).Token;
+
+            var response = await EmpresaService.GetEmpresasAsync(linkedToken); // ? Asegúrate que tu servicio acepte el token
+            if (linkedToken.IsCancellationRequested || !response.IsSuccess)
+            {
+                return new TableData<EmpresaDetalleDto> { TotalItems = 0, Items = new List<EmpresaDetalleDto>() };
+            }
+
+            var data = response.Result!;
+            var paged = data
+                .Skip(state.Page * state.PageSize)
+                .Take(state.PageSize)
+                .ToList();
+
+            return new TableData<EmpresaDetalleDto>
+            {
+                TotalItems = data.Count,
+                Items = paged
+            };
         }
-
-        var data = response.Result!;
-        var paged = data
-            .Skip(state.Page * state.PageSize)
-            .Take(state.PageSize)
-            .ToList();
-
-        return new TableData<EmpresaDetalleDto>
+        catch (Exception ex)
         {
-            TotalItems = data.Count,
-            Items = paged
-        };
+            Console.WriteLine($"Error en LoadEmpresas: {ex.Message}");
+            return new TableData<EmpresaDetalleDto>
+            {
+                TotalItems = 0,
+                Items = new List<EmpresaDetalleDto>()
+            };
+        }
     }
 
     protected void NuevaEmpresa() => Navigation.NavigateTo("/empresas/nueva");
 
     protected void EditarEmpresa(EmpresaDetalleDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
 
-    protected async Task ConfirmarEliminacion(int id)
+    protected async Task ConfirmarEliminacion(Guid id)
     {
         var parameters = new DialogParameters
-        {
-            { "ContentText", "¿Estás seguro que deseas eliminar esta empresa?" },
-            { "ButtonText", "Eliminar" },
-            { "Color", Color.Error }
-        };
+            {
+                { "ContentText", "¿Estás seguro que deseas eliminar esta empresa?" },
+                { "ButtonText", "Eliminar" },
+                { "Color", Color.Error }
+            };
 
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
         var dialog = await DialogService.ShowAsync<ConfirmDialog>("Confirmar eliminación", parameters, options);
@@ -70,7 +82,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
 
         if (result != null && result.Data is bool confirm && confirm)
         {
-            var response = await EmpresaService.DeleteAsync(id);
+            var response = await EmpresaService.DeleteEmpresaAsync(id);
             if (response.IsSuccess)
             {
                 if (!_disposed)

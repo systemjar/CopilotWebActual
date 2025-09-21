@@ -1,7 +1,8 @@
-﻿using Domain.Entities.General;
+﻿using System;
+using Domain.Entities.Empresas;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastucture.Data
+namespace Infrastructure.Data
 {
     public class AppDbContext : DbContext
     {
@@ -16,6 +17,9 @@ namespace Infrastucture.Data
             modelBuilder.Entity<Empresa>(entity =>
             {
                 entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedNever();
 
                 entity.Property(e => e.NumeroNit)
                     .IsRequired()

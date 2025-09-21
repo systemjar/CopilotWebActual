@@ -6,13 +6,13 @@ namespace Web.Components.Pages.Empresas
 {
     public partial class EmpresasEdit
     {
-        [Parameter] public int Id { get; set; }
+        [Parameter] public Guid Id { get; set; }
         private ActualizarEmpresaDto _empresa = new();
         private MudForm? _form;
 
         protected override async Task OnInitializedAsync()
         {
-            var response = await EmpresaService.GetByIdAsync(Id);
+            var response = await EmpresaService.GetEmpresaByIdAsync(Id);
             if (response.IsSuccess && response.Result is not null)
             {
                 var detalle = response.Result;

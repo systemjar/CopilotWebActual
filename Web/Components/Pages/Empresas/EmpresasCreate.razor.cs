@@ -28,20 +28,38 @@ public partial class CrearEmpresaBase : ComponentBase
             return;
         }
 
+        var result = await Validator.ValidateAsync(_model);
+        if (!result.IsValid)
+        {
+            foreach (var error in result.Errors)
+                Snackbar.Add(error.ErrorMessage, MudBlazor.Severity.Error);
+            return;
+        }
+
         _guardando = true;
 
-        var response = await EmpresaService.CreateAsync(_model);
-        if (response.IsSuccess)
+        try
         {
-            Snackbar.Add("Empresa creada exitosamente", MudBlazor.Severity.Success);
-            Navigation.NavigateTo("/empresas");
+            var response = await EmpresaService.CreateAsync(_model);
+            if (response.IsSuccess)
+            {
+                Snackbar.Add("Empresa creada exitosamente", MudBlazor.Severity.Success);
+                Navigation.NavigateTo("/empresas");
+            }
+            else
+            {
+                Snackbar.Add($"Error: {response.ErrorMessage}", MudBlazor.Severity.Error);
+            }
         }
-        else
+        catch (Exception ex)
         {
-            Snackbar.Add($"Error: {response.ErrorMessage}", MudBlazor.Severity.Error);
+            Snackbar.Add($"Error inesperado: {ex.Message}", MudBlazor.Severity.Error);
+            // También podrías loguearlo si tienes ILogger
         }
-
-        _guardando = false;
+        finally
+        {
+            _guardando = false;
+        }
     }
 
     protected void Cancelar() => Navigation.NavigateTo("/empresas");
