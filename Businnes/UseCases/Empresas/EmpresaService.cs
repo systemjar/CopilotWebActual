@@ -1,4 +1,5 @@
-﻿using Application.DTOs.Empresas;
+﻿using Application.Common.Models;
+using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Application.Interfaces.Genericos;
 using Domain.Common;
@@ -112,27 +113,52 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
         }
     }
 
-    public async Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, CancellationToken token)
+    //public async Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, CancellationToken token)
+    //{
+    //    var query = _context.Empresas
+    //        .OrderBy(e => e.NombreEmpresa)
+    //        .Skip(page * pageSize)
+    //        .Take(pageSize);
+
+    //    var total = await _context.Empresas.CountAsync(token);
+    //    var entities = await query.ToListAsync(token);
+
+    //    var dtoList = entities.Select(e => new EmpresaDetalleDto
+    //    {
+    //        Id = e.Id,
+    //        NumeroNit = e.NumeroNit,
+    //        NombreEmpresa = e.NombreEmpresa,
+    //        Activa = e.Activa
+    //    }).ToList();
+
+    //    return ActionResponse<List<EmpresaDetalleDto>>.Success(dtoList, total);
+    //}
+
+    public async Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, FiltroTabla filtro, CancellationToken token)
     {
-        Console.WriteLine($"[Servicio] Recibido Page: {page}, PageSize: {pageSize}");
-        var query = _context.Empresas
+        var query = _context.Empresas.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtro.Texto))
+            query = query.Where(e => e.NombreEmpresa.Contains(filtro.Texto));
+
+        if (filtro.Estado.HasValue)
+            query = query.Where(e => e.Activa == filtro.Estado.Value);
+
+        var total = await query.CountAsync(token);
+
+        var empresas = await query
             .OrderBy(e => e.NombreEmpresa)
             .Skip(page * pageSize)
-            .Take(pageSize);
+            .Take(pageSize)
+            .ToListAsync(token);
 
-        var total = await _context.Empresas.CountAsync(token);
-        var entities = await query.ToListAsync(token);
-
-        var dtoList = entities.Select(e => new EmpresaDetalleDto
+        var dtoList = empresas.Select(e => new EmpresaDetalleDto
         {
             Id = e.Id,
             NumeroNit = e.NumeroNit,
             NombreEmpresa = e.NombreEmpresa,
             Activa = e.Activa
         }).ToList();
-
-        // Check
-        Console.WriteLine($"[Servicio] Total empresas en BD: {total}, Devueltas: {dtoList.Count}");
 
         return ActionResponse<List<EmpresaDetalleDto>>.Success(dtoList, total);
     }

@@ -3,9 +3,31 @@
 @inherits EmpresasBase
 @using Application.DTOs.Empresas
 
-<MudPaper Class="pa-4">
+<MudPaper Class="pa-4" mb-4>
     <MudText Typo="Typo.h5">Listado de Empresas</MudText>
-    <MudButton Color="Color.Primary" OnClick="NuevaEmpresa" Class="mb-4">Nueva Empresa</MudButton>
+
+    <MudTextField @bind-Value="_filtro.Texto" Label="Buscar por nombre" Immediate="true" />
+    <MudSelect T="bool?" @bind-Value="_filtro.Estado" Label="Estado">
+        <MudSelectItem T="bool?" Value="null">Todos</MudSelectItem>
+        <MudSelectItem T="bool?" Value="true">Activa</MudSelectItem>
+        <MudSelectItem T="bool?" Value="false">Inactiva</MudSelectItem>
+    </MudSelect>
+
+    <MudPaper Class="pa-4 mb-4" Style="display: flex; justify-content: space-between; align-items: center;">
+        <MudButton OnClick="NuevaEmpresa"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Style="width: fit-content;">
+            Nueva Empresa
+        </MudButton>
+
+        <MudButton OnClick="AplicarFiltro"
+                   Variant="Variant.Text"
+                   Color="Color.Default"
+                   Style="width: fit-content; color: gray;">
+            Filtrar
+        </MudButton>
+    </MudPaper>
 
     <MudTable T="EmpresaDetalleDto"
               ServerData="LoadEmpresas"
@@ -27,7 +49,13 @@
         <RowTemplate>
             <MudTd>@context.NumeroNit</MudTd>
             <MudTd>@context.NombreEmpresa</MudTd>
-            <MudTd>@(context.Activa ? "Activa" : "Inactiva")</MudTd>
+@*             <MudTd>@(context.Activa ? "Activa" : "Inactiva")</MudTd> *@
+            <MudTd>
+                <MudChip T="string" Color="@(context.Activa ? Color.Success : Color.Error)">
+                    @(context.Activa ? "Activa" : "Inactiva")
+                </MudChip>
+            </MudTd>
+
             <MudTd>
                 <MudButtonGroup Size="Size.Small">
                     <MudTooltip Text="Editar empresa">

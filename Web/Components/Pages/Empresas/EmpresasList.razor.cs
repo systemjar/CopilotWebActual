@@ -1,3 +1,4 @@
+using Application.Common.Models;
 using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Microsoft.AspNetCore.Components;
@@ -15,6 +16,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     protected MudTable<EmpresaDetalleDto>? _tablaEmpresas;
     private CancellationTokenSource _cts = new();
     private bool _disposed;
+    protected FiltroTabla _filtro = new(); // Modelo genérico de filtro
 
     protected override void OnInitialized()
     {
@@ -36,7 +38,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
 
             Console.WriteLine($"[Componente] Recibido Page: {state.Page}, PageSize: {state.PageSize}");
 
-            var response = await EmpresaService.GetEmpresasAsync(state.Page, state.PageSize, linkedToken);
+            var response = await EmpresaService.GetEmpresasAsync(state.Page, state.PageSize, _filtro, linkedToken);
 
             if (!response.IsSuccess || linkedToken.IsCancellationRequested)
             {
@@ -61,6 +63,12 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     protected void NuevaEmpresa() => Navigation.NavigateTo("/empresas/nueva");
 
     protected void EditarEmpresa(EmpresaDetalleDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
+
+    protected async Task AplicarFiltro()
+    {
+        if (_tablaEmpresas is not null)
+            await _tablaEmpresas.ReloadServerData();
+    }
 
     protected async Task ConfirmarEliminacion(Guid id)
     {

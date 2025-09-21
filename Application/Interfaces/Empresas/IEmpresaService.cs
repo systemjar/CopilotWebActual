@@ -1,4 +1,5 @@
-﻿using Application.DTOs.Empresas;
+﻿using Application.Common.Models;
+using Application.DTOs.Empresas;
 using Application.Interfaces.Genericos;
 using Domain.Common;
 
@@ -10,7 +11,7 @@ namespace Application.Interfaces.Empresas
 
         Task<ActionResponse<EmpresaDetalleDto>> UpdateAsync(ActualizarEmpresaDto empresa);
 
-        Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, CancellationToken token);
+        Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, FiltroTabla filtro, CancellationToken token);
 
         Task<ActionResponse<EmpresaDetalleDto>> GetEmpresaByIdAsync(Guid id);
 
