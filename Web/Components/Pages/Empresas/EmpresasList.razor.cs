@@ -19,6 +19,9 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     private bool _disposed;
     protected FiltroTabla _filtro = new(); // Modelo genérico de filtro
 
+    protected bool FiltroActivo =>
+    !string.IsNullOrWhiteSpace(_filtro.Texto) || _filtro.Estado is not null;
+
     protected override void OnInitialized()
     {
         _disposed = false;
@@ -104,5 +107,14 @@ public partial class EmpresasBase : ComponentBase, IDisposable
                     Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
             }
         }
+    }
+
+    protected async Task QuitarFiltro()
+    {
+        _filtro.Texto = string.Empty;
+        _filtro.Estado = null;
+
+        if (_tablaEmpresas is not null)
+            await _tablaEmpresas.ReloadServerData();
     }
 }

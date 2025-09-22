@@ -3,29 +3,67 @@
 @inherits EmpresasBase
 @using Application.DTOs.Empresas
 
+
 <MudPaper Class="pa-4" mb-4>
-    <MudText Typo="Typo.h5">Listado de Empresas</MudText>
+    <MudGrid Class="mb-4" AlignItems="Center">
+        <MudItem xs="12" sm="4">
+            <MudText Typo="Typo.h5">Listado de Empresas</MudText>
+        </MudItem>
 
-    <MudTextField @bind-Value="_filtro.Texto" Label="Buscar ..." Immediate="true" />
-    <MudSelect T="bool?" @bind-Value="_filtro.Estado" Label="Estado">
-        <MudSelectItem T="bool?" Value="null">Todos</MudSelectItem>
-        <MudSelectItem T="bool?" Value="true">Activa</MudSelectItem>
-        <MudSelectItem T="bool?" Value="false">Inactiva</MudSelectItem>
-    </MudSelect>
+        <MudItem xs="12" sm="4">
+            <MudTextField @bind-Value="_filtro.Texto"
+                          Label="Buscar ..."
+                          Immediate="true"
+                          FullWidth="true" />
+        </MudItem>
 
-    <MudPaper Class="pa-4 mb-4" Style="display: flex; justify-content: space-between; align-items: center;">
+        <MudItem xs="12" sm="2">
+            <MudSelect T="bool?"
+                       @bind-Value="_filtro.Estado"
+                       Label="Estado"
+                       Dense="true"
+                       Style="min-width: 120px; max-width: 150px;">
+                <MudSelectItem T="bool?" Value="null">Todos</MudSelectItem>
+                <MudSelectItem T="bool?" Value="true">Activa</MudSelectItem>
+                <MudSelectItem T="bool?" Value="false">Inactiva</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+
+        <MudItem xs="12" sm="2" Style="text-align: right;">
+            <MudStack Direction="Row" Justify="Justify.FlexEnd" Spacing="1">
+                <MudButton OnClick="AplicarFiltro"
+                           Size="Size.Small"
+                           Dense="true"
+                           Variant="Variant.Filled"
+                           Color="Color.Default"
+                           Style="width: fit-content; color: #4a4a4a; font-weight: 500;">
+                    Filtrar
+                </MudButton>
+
+                @if (FiltroActivo)
+                {
+                    <MudButton OnClick="QuitarFiltro"
+                               Size="Size.Small"
+                               Dense="true"
+                               Variant="Variant.Filled"
+                               Color="Color.Default"
+                               Style="width: fit-content; color: #4a4a4a; font-weight: 500;">
+                        Quitar Filtro
+                    </MudButton>
+                }
+            </MudStack>
+        </MudItem>
+
+
+
+    </MudGrid>
+
+    <MudPaper Class="pa-4 mb-4" Style="display: flex; justify-content: flex-start;">
         <MudButton OnClick="NuevaEmpresa"
                    Variant="Variant.Filled"
                    Color="Color.Primary"
                    Style="width: fit-content;">
             Nueva Empresa
-        </MudButton>
-
-        <MudButton OnClick="AplicarFiltro"
-                   Variant="Variant.Text"
-                   Color="Color.Default"
-                   Style="width: fit-content; color: gray;">
-            Filtrar
         </MudButton>
     </MudPaper>
 
