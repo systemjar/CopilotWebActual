@@ -1,4 +1,4 @@
-using Application.DTOs.Empresas;
+﻿using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using FluentValidation;
 using Microsoft.AspNetCore.Components;
@@ -33,6 +33,9 @@ public partial class CrearEmpresaBase : ComponentBase
         {
             foreach (var error in result.Errors)
                 Snackbar.Add(error.ErrorMessage, MudBlazor.Severity.Error);
+
+            _guardando = false;
+
             return;
         }
 
@@ -44,17 +47,20 @@ public partial class CrearEmpresaBase : ComponentBase
             if (response.IsSuccess)
             {
                 Snackbar.Add("Empresa creada exitosamente", MudBlazor.Severity.Success);
+                _model = new CrearEmpresaDto(); // ← reinicia el modelo
                 Navigation.NavigateTo("/empresas");
             }
             else
             {
                 Snackbar.Add($"Error: {response.ErrorMessage}", MudBlazor.Severity.Error);
+                _form.ResetValidation(); // Limpia los errores visuales y el estado de validación
+                _guardando = false;
             }
         }
         catch (Exception ex)
         {
             Snackbar.Add($"Error inesperado: {ex.Message}", MudBlazor.Severity.Error);
-            // Tambi�n podr�as loguearlo si tienes ILogger
+            // También podrías loguearlo si tienes ILogger
         }
         finally
         {
@@ -66,6 +72,6 @@ public partial class CrearEmpresaBase : ComponentBase
 
     protected void OnValidated()
     {
-        // Puedes usar esto para l�gica adicional si lo necesitas
+        // Puedes usar esto para lógica adicional si lo necesitas
     }
 }

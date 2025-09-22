@@ -11,7 +11,8 @@
     <MudText Typo="Typo.h5">Editar Empresa</MudText>
 
     <MudForm @ref="_form">
-        <MudTextField @bind-Value="_empresa.NumeroNit" Label="Número NIT" Required="true" />
+@*         <MudTextField @bind-Value="_empresa.NumeroNit" Label="Número NIT" Required="true" />*@
+        <MudTextField T="string" Label="Número NIT" @bind-Value="_empresa.NumeroNit" Disabled="true" />
         <MudTextField @bind-Value="_empresa.NombreEmpresa" Label="Nombre Empresa" Required="true" />
         <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_empresa.Activa">
             <MudSelectItem Value="true">Activa</MudSelectItem>
