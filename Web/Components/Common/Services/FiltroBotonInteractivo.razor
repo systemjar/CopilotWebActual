@@ -1,0 +1,25 @@
+﻿@typeparam TFiltro
+@inherits FiltroBotonInteractivoBase<TFiltro>
+
+<MudStack Direction="Row" Justify="Justify.FlexEnd" Spacing="1">
+    <MudButton OnClick="Filtrar"
+               Size="Size.Small"
+               Dense="true"
+               Variant="Variant.Filled"
+               Color="Color.Default"
+               Style="width: fit-content; color: #4a4a4a; font-weight: 500;">
+        Filtrar
+    </MudButton>
+
+    @if (HayFiltroActivo)
+    {
+        <MudButton OnClick="QuitarFiltro"
+                   Size="Size.Small"
+                   Dense="true"
+                   Variant="Variant.Filled"
+                   Color="Color.Default"
+                   Style="width: fit-content; color: #4a4a4a; font-weight: 500;">
+            Quitar Filtro
+        </MudButton>
+    }
+</MudStack>
