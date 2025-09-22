@@ -1,0 +1,52 @@
+﻿@page "/formulario-prueba"
+@using Application.DTOs
+@using MudBlazor
+@using Presentation.WebApp.Shared.Services
+@inject NavigationManager Navigation
+@inject ConfirmDialogService Confirmador
+
+<MudPaper Class="pa-4">
+    <MudText Typo="Typo.h5">Formulario de Prueba</MudText>
+
+    <NavigationGuard HayCambios="@(() => _modelo.Modificado)" />
+
+    <MudForm>
+        <MudTextField Label="Nombre"
+                      Value="@_modelo.Nombre"
+                      ValueChanged="@((string valor) => OnNombreCambiado(valor))"
+                      Immediate="true" />
+
+        <MudText Typo="Typo.caption" Class="mt-2">Modificado: @_modelo.Modificado</MudText>
+
+        <!-- ✅ Botón con navegación protegida -->
+        <MudButton Color="Color.Secondary" OnClick="ConfirmarNavegacion">
+            Ir al inicio
+        </MudButton>
+    </MudForm>
+</MudPaper>
+
+@code {
+    private FormularioPruebaDto _modelo = new();
+
+    private void OnNombreCambiado(string nuevoValor)
+    {
+        _modelo.Nombre = nuevoValor;
+        _modelo.MarcarModificado();
+    }
+
+    private async Task ConfirmarNavegacion()
+    {
+        Console.WriteLine($"ConfirmarNavegacion: Modificado={_modelo.Modificado}");
+
+        if (_modelo.Modificado)
+        {
+            var confirmar = await Confirmador.ConfirmAsync("Tienes cambios sin guardar. ¿Deseas salir?");
+            Console.WriteLine($"Confirmación del usuario: {confirmar}");
+
+            if (!confirmar)
+                return;
+        }
+
+        Navigation.NavigateTo("/");
+    }
+}

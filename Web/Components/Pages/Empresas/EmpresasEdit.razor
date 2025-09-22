@@ -2,24 +2,41 @@
 @inject IEmpresaService EmpresaService
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@inject IEmpresaService EmpresaService
+@inject EstadoDeFormularioService Estado
+
 @using Application.DTOs
 @using Application.DTOs.Empresas
 @using Application.Interfaces.Empresas
 @using MudBlazor
+@using Web.Components.Common
+@using Web.Components.Common.Services
 
 <MudPaper Class="pa-4">
     <MudText Typo="Typo.h5">Editar Empresa</MudText>
 
+    <NavigationGuard HayCambios="@(() => _model.Modificado)" />
+
     <MudForm @ref="_form">
-@*         <MudTextField @bind-Value="_empresa.NumeroNit" Label="Número NIT" Required="true" />*@
-        <MudTextField T="string" Label="Número NIT" @bind-Value="_empresa.NumeroNit" Disabled="true" />
-        <MudTextField @bind-Value="_empresa.NombreEmpresa" Label="Nombre Empresa" Required="true" />
-        <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_empresa.Activa">
+        <MudTextField Label="Nombre de la Empresa"
+                      @bind-Value="_model.NombreEmpresa"
+                      Immediate="true" />
+
+        <MudTextField Label="NIT"
+                      @bind-Value="_model.NumeroNit"
+                      Immediate="true" />
+
+        <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_model.Activa">
             <MudSelectItem Value="true">Activa</MudSelectItem>
             <MudSelectItem Value="false">Inactiva</MudSelectItem>
         </MudSelect>
-        <MudButton Color="Color.Primary" OnClick="Actualizar">Actualizar</MudButton>
+
+        <MudText Typo="Typo.caption" Class="mt-2">Modificado: @_model.Modificado</MudText>
+
+        <MudButton Color="Color.Primary" OnClick="Actualizar">Guardar</MudButton>
         <MudButton Color="Color.Secondary" OnClick="Cancelar">Cancelar</MudButton>
     </MudForm>
 </MudPaper>
+
+
 

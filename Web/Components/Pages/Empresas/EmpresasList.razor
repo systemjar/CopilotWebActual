@@ -6,7 +6,7 @@
 <MudPaper Class="pa-4" mb-4>
     <MudText Typo="Typo.h5">Listado de Empresas</MudText>
 
-    <MudTextField @bind-Value="_filtro.Texto" Label="Buscar por nombre" Immediate="true" />
+    <MudTextField @bind-Value="_filtro.Texto" Label="Buscar ..." Immediate="true" />
     <MudSelect T="bool?" @bind-Value="_filtro.Estado" Label="Estado">
         <MudSelectItem T="bool?" Value="null">Todos</MudSelectItem>
         <MudSelectItem T="bool?" Value="true">Activa</MudSelectItem>

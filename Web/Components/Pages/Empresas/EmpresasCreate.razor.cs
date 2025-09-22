@@ -3,6 +3,7 @@ using Application.Interfaces.Empresas;
 using FluentValidation;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using Web.Components.Common.Services;
 
 public partial class CrearEmpresaBase : ComponentBase
 {
@@ -10,10 +11,19 @@ public partial class CrearEmpresaBase : ComponentBase
     [Inject] protected IValidator<CrearEmpresaDto> Validator { get; set; } = default!;
     [Inject] protected ISnackbar Snackbar { get; set; } = default!;
     [Inject] protected NavigationManager Navigation { get; set; } = default!;
+    [Inject] private EstadoDeFormularioService Estado { get; set; } = default!;
 
     protected MudForm? _form;
-    protected CrearEmpresaDto _model = new();
+
+    //protected CrearEmpresaDto _model = new();
+    protected EmpresaFormularioDto _model = new(); // ← nuevo modelo enriquecido
+
     protected bool _guardando = false;
+
+    protected override void OnInitialized()
+    {
+        _model.PropertyChanged += (_, __) => Estado.HayCambios = _model.Modificado;
+    }
 
     protected async Task GuardarEmpresa()
     {
@@ -28,7 +38,14 @@ public partial class CrearEmpresaBase : ComponentBase
             return;
         }
 
-        var result = await Validator.ValidateAsync(_model);
+        var dto = new CrearEmpresaDto
+        {
+            NumeroNit = _model.NumeroNit,
+            NombreEmpresa = _model.NombreEmpresa,
+            Activa = _model.Activa
+        };
+
+        var result = await Validator.ValidateAsync(dto);
         if (!result.IsValid)
         {
             foreach (var error in result.Errors)
@@ -43,11 +60,11 @@ public partial class CrearEmpresaBase : ComponentBase
 
         try
         {
-            var response = await EmpresaService.CreateAsync(_model);
+            var response = await EmpresaService.CreateAsync(dto);
             if (response.IsSuccess)
             {
                 Snackbar.Add("Empresa creada exitosamente", MudBlazor.Severity.Success);
-                _model = new CrearEmpresaDto(); // ← reinicia el modelo
+                _model = new EmpresaFormularioDto(); // ← reinicia el modelo
                 Navigation.NavigateTo("/empresas");
             }
             else

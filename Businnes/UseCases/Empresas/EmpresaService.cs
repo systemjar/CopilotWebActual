@@ -138,8 +138,10 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
     {
         var query = _context.Empresas.AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(filtro.Texto))
-            query = query.Where(e => e.NombreEmpresa.Contains(filtro.Texto));
+        var texto = filtro.Texto?.Trim().ToLower();
+        if (!string.IsNullOrWhiteSpace(texto))
+            query = query.Where(e => e.NumeroNit.Contains(texto) ||
+                                     e.NombreEmpresa.Contains(texto));
 
         if (filtro.Estado.HasValue)
             query = query.Where(e => e.Activa == filtro.Estado.Value);

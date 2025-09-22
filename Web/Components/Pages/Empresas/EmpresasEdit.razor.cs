@@ -7,7 +7,9 @@ namespace Web.Components.Pages.Empresas
     public partial class EmpresasEdit
     {
         [Parameter] public Guid Id { get; set; }
-        private ActualizarEmpresaDto _empresa = new();
+        private EmpresaFormularioDto _model = new();
+
+        //private ActualizarEmpresaDto _empresa = new();
         private MudForm? _form;
 
         protected override async Task OnInitializedAsync()
@@ -17,13 +19,14 @@ namespace Web.Components.Pages.Empresas
             {
                 var detalle = response.Result;
 
-                _empresa = new ActualizarEmpresaDto
+                _model = new EmpresaFormularioDto
                 {
-                    Id = detalle.Id,
                     NumeroNit = detalle.NumeroNit,
                     NombreEmpresa = detalle.NombreEmpresa,
                     Activa = detalle.Activa
                 };
+
+                _model.PropertyChanged += (_, __) => Estado.HayCambios = _model.Modificado;
             }
             else
             {
@@ -38,18 +41,31 @@ namespace Web.Components.Pages.Empresas
                 return;
 
             await _form.Validate();
-            if (_form.IsValid)
+            if (!_form.IsValid)
             {
-                var response = await EmpresaService.UpdateAsync(_empresa);
-                if (response.IsSuccess)
-                {
-                    Snackbar.Add("Empresa actualizada correctamente", Severity.Success);
-                    Navigation.NavigateTo("/empresas");
-                }
-                else
-                {
-                    Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
-                }
+                Snackbar.Add("Corrige los errores antes de guardar.", Severity.Warning);
+                return;
+            }
+
+            var dto = new ActualizarEmpresaDto
+            {
+                Id = Id,
+                NumeroNit = _model.NumeroNit,
+                NombreEmpresa = _model.NombreEmpresa,
+                Activa = _model.Activa
+            };
+
+            var response = await EmpresaService.UpdateAsync(dto);
+            if (response.IsSuccess)
+            {
+                Snackbar.Add("Empresa actualizada correctamente", Severity.Success);
+                _model.ResetModificado();
+                Estado.HayCambios = false;
+                Navigation.NavigateTo("/empresas");
+            }
+            else
+            {
+                Snackbar.Add($"Error: {response.ErrorMessage}", Severity.Error);
             }
         }
 

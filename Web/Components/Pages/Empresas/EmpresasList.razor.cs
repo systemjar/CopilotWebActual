@@ -3,6 +3,7 @@ using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using Web.Components.Common;
 using Web.Components.Pages;
 
 public partial class EmpresasBase : ComponentBase, IDisposable

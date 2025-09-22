@@ -9,7 +9,9 @@ using Infrastructure.Persistence.Repositories.Empresas;
 using Infrastructure.Persistence.Repositories.Genericos;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
+using Presentation.WebApp.Shared.Services;
 using Web.Components;
+using Web.Components.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +27,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IEmpresaService, EmpresaService>();
 builder.Services.AddScoped<IValidator<CrearEmpresaDto>, CrearEmpresaDtoValidator>();
 builder.Services.AddScoped<IValidator<ActualizarEmpresaDto>, ActualizarEmpresaDtoValidator>();
+builder.Services.AddScoped<ConfirmDialogService>();
+builder.Services.AddScoped<EstadoDeFormularioService>();
 
 //Repositorios
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

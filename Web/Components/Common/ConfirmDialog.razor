@@ -1,9 +1,8 @@
 ﻿@using MudBlazor
-@* @inject IMudDialogInstance MudDialog
- *@
+
 <MudDialog>
     <DialogContent>
-        <MudText>@ContentText</MudText>
+        <MudText Typo="Typo.body1">@ContentText</MudText>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancelar" Color="Color.Default">Cancelar</MudButton>
@@ -12,11 +11,11 @@
 </MudDialog>
 
 @code {
-    [Parameter] public string ContentText { get; set; } = "¿Confirmar acción?";
-    [Parameter] public string ButtonText { get; set; } = "Aceptar";
-    [Parameter] public Color Color { get; set; } = Color.Primary;
     [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public string ContentText { get; set; } = "¿Deseas salir sin guardar?";
+    [Parameter] public string ButtonText { get; set; } = "Salir";
+    [Parameter] public Color Color { get; set; } = Color.Primary;
 
     void Confirmar() => MudDialog.Close(DialogResult.Ok(true));
-    void Cancelar() => MudDialog.Cancel();
+    void Cancelar() => MudDialog.Close(DialogResult.Ok(false));
 }
