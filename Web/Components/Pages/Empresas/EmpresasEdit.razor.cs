@@ -1,4 +1,4 @@
-using Application.DTOs.Empresas;
+﻿using Application.DTOs.Empresas;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
@@ -69,6 +69,11 @@ namespace Web.Components.Pages.Empresas
             }
         }
 
-        private void Cancelar() => Navigation.NavigateTo("/empresas");
+        private void Cancelar()
+        {
+            _model.ResetModificado();         //  Marca como no modificado
+            Estado.HayCambios = false;        //  Desactiva el guardia
+            Navigation.NavigateTo("/empresas");
+        }
     }
 }

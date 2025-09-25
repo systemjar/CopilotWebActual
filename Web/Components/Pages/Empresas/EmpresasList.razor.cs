@@ -3,9 +3,11 @@ using Application.Common.Models;
 using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Application.Services.Empresas;
+using Domain.Entities.Empresas;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using Web.Components.Common;
+using Web.Components.Common.Grids;
 
 public partial class EmpresasBase : ComponentBase, IDisposable
 {
@@ -23,8 +25,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     protected DataGridFilterMode _filterMode = DataGridFilterMode.Simple;
     protected DataGridFilterCaseSensitivity _caseSensitivity = DataGridFilterCaseSensitivity.CaseInsensitive;
 
-    //protected bool FiltroActivo =>
-    //!string.IsNullOrWhiteSpace(_filtro.Texto) || _filtro.Estado is not null;
+    public GridComponentBase<Empresa, EmpresaDetalleDto>? _gridEmpresas;
 
     protected override void OnInitialized()
     {
@@ -59,12 +60,6 @@ public partial class EmpresasBase : ComponentBase, IDisposable
 
     protected void EditarEmpresa(EmpresaDetalleDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
 
-    //protected async Task AplicarFiltro()
-    //{
-    //    if (_tablaEmpresas is not null)
-    //        await _tablaEmpresas.ReloadServerData();
-    //}
-
     protected async Task ConfirmarEliminacion(Guid id)
     {
         var parameters = new DialogParameters
@@ -86,10 +81,9 @@ public partial class EmpresasBase : ComponentBase, IDisposable
                 if (!_disposed)
                 {
                     Snackbar.Add("Empresa eliminada correctamente", Severity.Success);
-                    if (_tablaEmpresas is not null)
-                    {
-                        await _tablaEmpresas.ReloadServerData();
-                    }
+
+                    if (_gridEmpresas is not null)
+                        await _gridEmpresas.Recargar();
                 }
             }
             else
@@ -99,13 +93,4 @@ public partial class EmpresasBase : ComponentBase, IDisposable
             }
         }
     }
-
-    //    protected async Task QuitarFiltro()
-    //    {
-    //        _filtro.Texto = string.Empty;
-    //        _filtro.Estado = null;
-
-    //        if (_tablaEmpresas is not null)
-    //            await _tablaEmpresas.ReloadServerData();
-    //    }
 }

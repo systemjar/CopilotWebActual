@@ -13,6 +13,7 @@ namespace Web.Components.Common.Grids
         public GridServiceBase<TEntity, TDto> Servicio { get; set; } = default!;
 
         protected bool _loading = false;
+        private MudDataGrid<TDto>? _grid;
 
         protected async Task<GridData<TDto>> LoadData(GridState<TDto> state)
         {
@@ -37,5 +38,11 @@ namespace Web.Components.Common.Grids
 
         [Parameter]
         public RenderFragment ChildContent { get; set; } = default!;
+
+        public async Task Recargar()
+        {
+            if (_grid is not null)
+                await _grid.ReloadServerData();
+        }
     }
 }

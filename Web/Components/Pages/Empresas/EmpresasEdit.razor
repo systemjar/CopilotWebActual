@@ -18,12 +18,14 @@
     <NavigationGuard HayCambios="@(() => _model.Modificado)" />
 
     <MudForm @ref="_form">
-        <MudTextField Label="Nombre de la Empresa"
-                      @bind-Value="_model.NombreEmpresa"
-                      Immediate="true" />
 
         <MudTextField Label="NIT"
                       @bind-Value="_model.NumeroNit"
+                      Immediate="true" 
+                      Disabled="true" />
+
+        <MudTextField Label="Nombre de la Empresa"
+                      @bind-Value="_model.NombreEmpresa"
                       Immediate="true" />
 
         <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_model.Activa">

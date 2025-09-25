@@ -27,11 +27,24 @@
         </MudButton>
     </MudPaper>
 
-    <GridComponentBase TEntity="Empresa" TDto="EmpresaDetalleDto" Servicio="empresaGridService">
+    <GridComponentBase TEntity="Empresa" TDto="EmpresaDetalleDto" Servicio="empresaGridService" @ref="_gridEmpresas">
         <PropertyColumn T="EmpresaDetalleDto" TProperty="string" Property="x => x.NumeroNit" Title="Número de NIT" />
         <PropertyColumn T="EmpresaDetalleDto" TProperty="string" Property="x => x.NombreEmpresa" Title="Nombre de Empresa" />
        <PropertyColumn T="EmpresaDetalleDto" TProperty="bool" Property="x => x.Activa" Title="Estado" />
- 
-        
+
+        <TemplateColumn T="EmpresaDetalleDto" Title="Acciones">
+            <CellTemplate Context="empresa">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                               Color="Color.Primary"
+                               Size="Size.Small"
+                               OnClick="@(() => EditarEmpresa(empresa.Item))" />
+
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                               Color="Color.Error"
+                               Size="Size.Small"
+                               OnClick="@(() => ConfirmarEliminacion(empresa.Item.Id))" />
+            </CellTemplate>
+        </TemplateColumn>
+
     </GridComponentBase>
 </MudPaper>
