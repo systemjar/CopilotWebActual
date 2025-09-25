@@ -140,8 +140,8 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
 
         var texto = filtro.Texto?.Trim().ToLower();
         if (!string.IsNullOrWhiteSpace(texto))
-            query = query.Where(e => e.NumeroNit.Contains(texto) ||
-                                     e.NombreEmpresa.Contains(texto));
+            query = query.Where(e => e.NumeroNit.ToLower().Contains(texto) ||
+                                     e.NombreEmpresa.ToLower().Contains(texto));
 
         if (filtro.Estado.HasValue)
             query = query.Where(e => e.Activa == filtro.Estado.Value);

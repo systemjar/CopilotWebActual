@@ -2,9 +2,14 @@ using Application.Common.Models;
 using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Mvc.Formatters;
+using Microsoft.EntityFrameworkCore;
 using MudBlazor;
+using MudBlazor.Interfaces;
+using System.Threading.Tasks;
 using Web.Components.Common;
 using Web.Components.Pages;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 public partial class EmpresasBase : ComponentBase, IDisposable
 {
@@ -14,13 +19,15 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     [Inject] protected IDialogService DialogService { get; set; } = default!;
 
     protected List<EmpresaDetalleDto> _empresas = new();
-    protected MudTable<EmpresaDetalleDto>? _tablaEmpresas;
+    protected MudDataGrid<EmpresaDetalleDto>? _tablaEmpresas;
     private CancellationTokenSource _cts = new();
     private bool _disposed;
-    protected FiltroTabla _filtro = new(); // Modelo genérico de filtro
 
-    protected bool FiltroActivo =>
-    !string.IsNullOrWhiteSpace(_filtro.Texto) || _filtro.Estado is not null;
+    protected DataGridFilterMode _filterMode = DataGridFilterMode.Simple;
+    protected DataGridFilterCaseSensitivity _caseSensitivity = DataGridFilterCaseSensitivity.CaseInsensitive;
+
+    //protected bool FiltroActivo =>
+    //!string.IsNullOrWhiteSpace(_filtro.Texto) || _filtro.Estado is not null;
 
     protected override void OnInitialized()
     {
@@ -34,33 +41,54 @@ public partial class EmpresasBase : ComponentBase, IDisposable
         _cts.Dispose();
     }
 
-    protected async Task<TableData<EmpresaDetalleDto>> LoadEmpresas(TableState state, CancellationToken cancellationToken)
+    protected async Task<GridData<EmpresaDetalleDto>> LoadEmpresas(GridState<EmpresaDetalleDto> state)
     {
+        // Cancelar cualquier petición anterior
+        _cts.Cancel();
+        _cts.Dispose();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        var _filtro = new FiltroTabla();
+
+        Dictionary<string, string?> filtros = state.FilterDefinitions?
+        .Where(f => f.Column?.PropertyName != null && !string.IsNullOrWhiteSpace(f.Value?.ToString()))
+        .ToDictionary(
+            f => f.Column!.PropertyName!,    // seguro porque lo filtramos arriba
+            f => f.Value?.ToString()         // string? => coincide con Dictionary<string,string?>
+        ) ?? new Dictionary<string, string?>();
+
+        // Ejemplo: obtener directamente valores específicos
+        filtros.TryGetValue(nameof(EmpresaDetalleDto.NumeroNit), out var nitFilter);
+        filtros.TryGetValue(nameof(EmpresaDetalleDto.NombreEmpresa), out var nombreFilter);
+
+        _filtro.Texto = nitFilter;
         try
         {
-            var linkedToken = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken).Token;
+            var response = await EmpresaService.GetEmpresasAsync(state.Page, state.PageSize, _filtro, token);
 
-            Console.WriteLine($"[Componente] Recibido Page: {state.Page}, PageSize: {state.PageSize}");
-
-            var response = await EmpresaService.GetEmpresasAsync(state.Page, state.PageSize, _filtro, linkedToken);
-
-            if (!response.IsSuccess || linkedToken.IsCancellationRequested)
+            if (!response.IsSuccess || token.IsCancellationRequested)
             {
-                return new TableData<EmpresaDetalleDto> { TotalItems = 0, Items = new List<EmpresaDetalleDto>() };
+                return new GridData<EmpresaDetalleDto>
+                {
+                    TotalItems = 0,
+                    Items = new List<EmpresaDetalleDto>()
+                };
             }
 
-            Console.WriteLine($"[Componente] TotalItems: {response.TotalCount}, Devueltos: {response.Result!.Count}");
-
-            return new TableData<EmpresaDetalleDto>
+            return new GridData<EmpresaDetalleDto>
             {
                 TotalItems = response.TotalCount,
                 Items = response.Result!
             };
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"Error en LoadEmpresas: {ex.Message}");
-            return new TableData<EmpresaDetalleDto> { TotalItems = 0, Items = new List<EmpresaDetalleDto>() };
+            return new GridData<EmpresaDetalleDto>
+            {
+                TotalItems = 0,
+                Items = new List<EmpresaDetalleDto>()
+            };
         }
     }
 
@@ -68,11 +96,11 @@ public partial class EmpresasBase : ComponentBase, IDisposable
 
     protected void EditarEmpresa(EmpresaDetalleDto empresa) => Navigation.NavigateTo($"/empresas/editar/{empresa.Id}");
 
-    protected async Task AplicarFiltro()
-    {
-        if (_tablaEmpresas is not null)
-            await _tablaEmpresas.ReloadServerData();
-    }
+    //protected async Task AplicarFiltro()
+    //{
+    //    if (_tablaEmpresas is not null)
+    //        await _tablaEmpresas.ReloadServerData();
+    //}
 
     protected async Task ConfirmarEliminacion(Guid id)
     {
@@ -109,12 +137,12 @@ public partial class EmpresasBase : ComponentBase, IDisposable
         }
     }
 
-    protected async Task QuitarFiltro()
-    {
-        _filtro.Texto = string.Empty;
-        _filtro.Estado = null;
+    //    protected async Task QuitarFiltro()
+    //    {
+    //        _filtro.Texto = string.Empty;
+    //        _filtro.Estado = null;
 
-        if (_tablaEmpresas is not null)
-            await _tablaEmpresas.ReloadServerData();
-    }
+    //        if (_tablaEmpresas is not null)
+    //            await _tablaEmpresas.ReloadServerData();
+    //    }
 }

@@ -1,37 +1,16 @@
 ﻿@page "/empresas"
 @using MudBlazor
+@using MudBlazor.Components
 @inherits EmpresasBase
 @using Application.DTOs.Empresas
 @using Web.Components.Common.Services
+@using Domain.Entities.Empresas
 
 
 <MudPaper Class="pa-4" mb-4>
     <MudGrid Class="mb-4" AlignItems="Center">
         <MudItem xs="12" sm="4">
             <MudText Typo="Typo.h5">Listado de Empresas</MudText>
-        </MudItem>
-
-        <MudItem xs="12" sm="4">
-            <MudTextField @bind-Value="_filtro.Texto"
-                          Label="Buscar ..."
-                          Immediate="true"
-                          FullWidth="true" />
-        </MudItem>
-
-        <MudItem xs="12" sm="2">
-            <MudSelect T="bool?"
-                       @bind-Value="_filtro.Estado"
-                       Label="Estado"
-                       Dense="true"
-                       Style="min-width: 120px; max-width: 150px;">
-                <MudSelectItem T="bool?" Value="null">Todos</MudSelectItem>
-                <MudSelectItem T="bool?" Value="true">Activa</MudSelectItem>
-                <MudSelectItem T="bool?" Value="false">Inactiva</MudSelectItem>
-            </MudSelect>
-        </MudItem>
-
-        <MudItem xs="12" sm="2" Style="text-align: right;">
-            <FiltroBotonInteractivo Filtro="_filtro" OnFiltrar="AplicarFiltro" />
         </MudItem>
 
     </MudGrid>
@@ -45,46 +24,30 @@
         </MudButton>
     </MudPaper>
 
-    <MudTable T="EmpresaDetalleDto"
-              ServerData="LoadEmpresas"
-              @ref="_tablaEmpresas"
-              RowsPerPage="5"
-              RowsPerPageOptions="new int[] {5, 10, 20}"
-              Bordered="true"
-              Hover="true"
-              Elevation="1"
-              Style="min-height: 300px;">
+    <MudDataGrid T="EmpresaDetalleDto"
+             ServerData="LoadEmpresas"
+             @ref="_tablaEmpresas"
+             Filterable="true"
+             FilterMode="@_filterMode"
+             Groupable="true"
+             Elevation="1"
+             Hover="true"
+             Bordered="true"
+             RowsPerPage="5"
+             RowsPerPageOptions="new int[] {5, 10, 20}"
+             Style="min-height: 300px;"
+             FilterCaseSensitivity="@_caseSensitivity">
 
-        <HeaderContent>
-            <MudTh style="width: 25%;">NIT</MudTh>
-            <MudTh style="width: 45%;">Nombre</MudTh>
-            <MudTh style="width: 10%;">Estado</MudTh>
-            <MudTh style="width: 20%;">Acciones</MudTh>
-        </HeaderContent>
+        <Columns>
+            <PropertyColumn Property="x => x.NumeroNit" Title="Numero de Nit" @*Filterable="false"*@ />
+            <PropertyColumn Property="x => x.NombreEmpresa" Title="Nombre de Empesa" />
+            <PropertyColumn Property="x => x.Activa" Title="Estado" />
 
-        <RowTemplate>
-            <MudTd>@context.NumeroNit</MudTd>
-            <MudTd>@context.NombreEmpresa</MudTd>
-            @*             <MudTd>@(context.Activa ? "Activa" : "Inactiva")</MudTd> *@
-            <MudTd>
-                <MudChip T="string" Color="@(context.Activa? Color.Success: Color.Error)">
-                    @(context.Activa ? "Activa" : "Inactiva")
-                </MudChip>
-            </MudTd>
-
-            <MudTd>
-                <MudButtonGroup Size="Size.Small">
-                    <MudTooltip Text="Editar empresa">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" OnClick="@(() => EditarEmpresa(context))" />
-                    </MudTooltip>
-                    <MudTooltip Text="Eliminar empresa">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => ConfirmarEliminacion(context.Id))" />
-                    </MudTooltip>
-                </MudButtonGroup>
-            </MudTd>
-        </RowTemplate>
+        </Columns>
         <PagerContent>
-            <MudTablePager />
+            <MudDataGridPager T="EmpresaDetalleDto" />
         </PagerContent>
-    </MudTable>
+    </MudDataGrid>
+
+
 </MudPaper>
