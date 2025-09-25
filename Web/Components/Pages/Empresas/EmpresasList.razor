@@ -6,6 +6,9 @@
 @using Application.DTOs.Empresas
 @using Web.Components.Common.Services
 @using Domain.Entities.Empresas
+@using Web.Components.Common.Grids
+@inject EmpresaGridService empresaGridService
+
 
 <MudPaper Class="pa-4" mb-4>
     <MudGrid Class="mb-4" AlignItems="Center">
@@ -24,30 +27,11 @@
         </MudButton>
     </MudPaper>
 
-    <MudDataGrid T="EmpresaDetalleDto"
-             ServerData="LoadEmpresas"
-             @ref="_tablaEmpresas"
-             Filterable="true"
-             FilterMode="@_filterMode"
-             Groupable="true"
-             Elevation="1"
-             Hover="true"
-             Bordered="true"
-             RowsPerPage="5"
-             RowsPerPageOptions="new int[] {5, 10, 20}"
-             Style="min-height: 300px;"
-             FilterCaseSensitivity="@_caseSensitivity">
-
-        <Columns>
-            <PropertyColumn Property="x => x.NumeroNit" Title="Numero de Nit" @*Filterable="false"*@ />
-            <PropertyColumn Property="x => x.NombreEmpresa" Title="Nombre de Empesa" />
-            <PropertyColumn Property="x => x.Activa" Title="Estado" />
-
-        </Columns>
-        <PagerContent>
-            <MudDataGridPager T="EmpresaDetalleDto" />
-        </PagerContent>
-    </MudDataGrid>
-
-
+    <GridComponentBase TEntity="Empresa" TDto="EmpresaDetalleDto" Servicio="empresaGridService">
+        <PropertyColumn T="EmpresaDetalleDto" TProperty="string" Property="x => x.NumeroNit" Title="Número de NIT" />
+        <PropertyColumn T="EmpresaDetalleDto" TProperty="string" Property="x => x.NombreEmpresa" Title="Nombre de Empresa" />
+       <PropertyColumn T="EmpresaDetalleDto" TProperty="bool" Property="x => x.Activa" Title="Estado" />
+ 
+        
+    </GridComponentBase>
 </MudPaper>

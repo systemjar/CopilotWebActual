@@ -1,0 +1,23 @@
+﻿@typeparam TEntity
+@typeparam TDto
+
+<MudDataGrid T="TDto"
+             ServerData="LoadData"
+             Filterable="true"
+             Sortable="true"
+             PageSize="10"
+             Bordered="true"
+             Hover="true"
+             Elevation="1"
+             Dense="true"
+             Breakpoint="Breakpoint.Sm"
+             Loading="@_loading">
+    <Columns>
+        @ChildContent
+    </Columns>
+
+    <PagerContent>
+        <MudDataGridPager T="TDto" />
+    </PagerContent>
+
+</MudDataGrid>
