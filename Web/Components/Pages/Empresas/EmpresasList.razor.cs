@@ -1,15 +1,11 @@
+using Application.Common.Helpers;
 using Application.Common.Models;
 using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
+using Application.Services.Empresas;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Mvc.Formatters;
-using Microsoft.EntityFrameworkCore;
 using MudBlazor;
-using MudBlazor.Interfaces;
-using System.Threading.Tasks;
 using Web.Components.Common;
-using Web.Components.Pages;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 public partial class EmpresasBase : ComponentBase, IDisposable
 {
@@ -17,6 +13,7 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     [Inject] protected NavigationManager Navigation { get; set; } = default!;
     [Inject] protected ISnackbar Snackbar { get; set; } = default!;
     [Inject] protected IDialogService DialogService { get; set; } = default!;
+    [Inject] public EmpresaGridService EmpresaGridService { get; set; } = default!;
 
     protected List<EmpresaDetalleDto> _empresas = new();
     protected MudDataGrid<EmpresaDetalleDto>? _tablaEmpresas;
@@ -43,53 +40,19 @@ public partial class EmpresasBase : ComponentBase, IDisposable
 
     protected async Task<GridData<EmpresaDetalleDto>> LoadEmpresas(GridState<EmpresaDetalleDto> state)
     {
-        // Cancelar cualquier petición anterior
-        _cts.Cancel();
-        _cts.Dispose();
-        _cts = new CancellationTokenSource();
-        var token = _cts.Token;
+        var filtros = GridFiltroBuilder.ExtraerFiltros(state);
 
-        var _filtro = new FiltroTabla();
+        var response = await EmpresaGridService.GetAsync(
+            state.Page,
+            state.PageSize,
+            filtros,
+            CancellationToken.None);
 
-        Dictionary<string, string?> filtros = state.FilterDefinitions?
-        .Where(f => f.Column?.PropertyName != null && !string.IsNullOrWhiteSpace(f.Value?.ToString()))
-        .ToDictionary(
-            f => f.Column!.PropertyName!,    // seguro porque lo filtramos arriba
-            f => f.Value?.ToString()         // string? => coincide con Dictionary<string,string?>
-        ) ?? new Dictionary<string, string?>();
-
-        // Ejemplo: obtener directamente valores específicos
-        filtros.TryGetValue(nameof(EmpresaDetalleDto.NumeroNit), out var nitFilter);
-        filtros.TryGetValue(nameof(EmpresaDetalleDto.NombreEmpresa), out var nombreFilter);
-
-        _filtro.Texto = nitFilter;
-        try
+        return new GridData<EmpresaDetalleDto>
         {
-            var response = await EmpresaService.GetEmpresasAsync(state.Page, state.PageSize, _filtro, token);
-
-            if (!response.IsSuccess || token.IsCancellationRequested)
-            {
-                return new GridData<EmpresaDetalleDto>
-                {
-                    TotalItems = 0,
-                    Items = new List<EmpresaDetalleDto>()
-                };
-            }
-
-            return new GridData<EmpresaDetalleDto>
-            {
-                TotalItems = response.TotalCount,
-                Items = response.Result!
-            };
-        }
-        catch
-        {
-            return new GridData<EmpresaDetalleDto>
-            {
-                TotalItems = 0,
-                Items = new List<EmpresaDetalleDto>()
-            };
-        }
+            TotalItems = response.TotalCount,
+            Items = response.Result ?? new List<EmpresaDetalleDto>()
+        };
     }
 
     protected void NuevaEmpresa() => Navigation.NavigateTo("/empresas/nueva");

@@ -1,5 +1,6 @@
 using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
+using Application.Services.Empresas;
 using Application.Validators.Empresas;
 using Domain.Repositories.Empresas;
 using Domain.Repositories.Genericos;
@@ -29,6 +30,7 @@ builder.Services.AddScoped<IValidator<CrearEmpresaDto>, CrearEmpresaDtoValidator
 builder.Services.AddScoped<IValidator<ActualizarEmpresaDto>, ActualizarEmpresaDtoValidator>();
 builder.Services.AddScoped<ConfirmDialogService>();
 builder.Services.AddScoped<EstadoDeFormularioService>();
+builder.Services.AddScoped<EmpresaGridService>();
 
 //Repositorios
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
