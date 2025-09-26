@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Empresas;
+using Application.Interfaces.Empresas;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
@@ -7,10 +8,8 @@ namespace Web.Components.Pages.Empresas
     public partial class EmpresasEdit
     {
         [Parameter] public Guid Id { get; set; }
-        private EmpresaFormularioDto _model = new();
 
-        //private ActualizarEmpresaDto _empresa = new();
-        private MudForm? _form;
+        private EmpresaFormularioDto _model = new();
 
         protected override async Task OnInitializedAsync()
         {
@@ -18,7 +17,6 @@ namespace Web.Components.Pages.Empresas
             if (response.IsSuccess && response.Result is not null)
             {
                 var detalle = response.Result;
-
                 _model = new EmpresaFormularioDto
                 {
                     NumeroNit = detalle.NumeroNit,
@@ -37,16 +35,6 @@ namespace Web.Components.Pages.Empresas
 
         private async Task Actualizar()
         {
-            if (_form == null)
-                return;
-
-            await _form.Validate();
-            if (!_form.IsValid)
-            {
-                Snackbar.Add("Corrige los errores antes de guardar.", Severity.Warning);
-                return;
-            }
-
             var dto = new ActualizarEmpresaDto
             {
                 Id = Id,
@@ -71,8 +59,8 @@ namespace Web.Components.Pages.Empresas
 
         private void Cancelar()
         {
-            _model.ResetModificado();         //  Marca como no modificado
-            Estado.HayCambios = false;        //  Desactiva el guardia
+            _model.ResetModificado();
+            Estado.HayCambios = false;
             Navigation.NavigateTo("/empresas");
         }
     }

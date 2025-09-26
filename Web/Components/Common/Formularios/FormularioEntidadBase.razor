@@ -1,0 +1,15 @@
+﻿@using Application.DTOs.Common
+@typeparam TDto where TDto : IFormularioDto
+
+<MudPaper Class="pa-4">
+    <MudText Typo="Typo.h5">@Titulo</MudText>
+
+    <NavigationGuard HayCambios="@(() => Dto.Modificado)" />
+
+    <MudForm @ref="_form">
+        @Campos
+
+        <MudButton Color="Color.Primary" OnClick="Guardar">Guardar</MudButton>
+        <MudButton Color="Color.Secondary" OnClick="Cancelar">Cancelar</MudButton>
+    </MudForm>
+</MudPaper>

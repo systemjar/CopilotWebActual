@@ -18,8 +18,10 @@ public partial class EmpresasBase : ComponentBase, IDisposable
     [Inject] public EmpresaGridService EmpresaGridService { get; set; } = default!;
 
     protected List<EmpresaDetalleDto> _empresas = new();
-    protected MudDataGrid<EmpresaDetalleDto>? _tablaEmpresas;
+
+    //protected MudDataGrid<EmpresaDetalleDto>? _tablaEmpresas;
     private CancellationTokenSource _cts = new();
+
     private bool _disposed;
 
     protected DataGridFilterMode _filterMode = DataGridFilterMode.Simple;

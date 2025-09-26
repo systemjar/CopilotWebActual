@@ -1,44 +1,28 @@
 ﻿@page "/empresas/editar/{Id:guid}"
+
+@using Application.DTOs.Empresas
+@using Application.Interfaces.Empresas
+@using Web.Components.Common.Formularios
+@using Web.Components.Common.Services
 @inject IEmpresaService EmpresaService
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
-@inject IEmpresaService EmpresaService
 @inject EstadoDeFormularioService Estado
 
-@using Application.DTOs
-@using Application.DTOs.Empresas
-@using Application.Interfaces.Empresas
-@using MudBlazor
-@using Web.Components.Common
-@using Web.Components.Common.Services
+<FormularioEntidadBase TDto="EmpresaFormularioDto"
+                       Dto="_model"
+                       Titulo="Editar Empresa"
+                       Campos="@Campos"
+                       OnGuardar="Actualizar"
+                       OnCancelar="Cancelar" />
 
-<MudPaper Class="pa-4">
-    <MudText Typo="Typo.h5">Editar Empresa</MudText>
-
-    <NavigationGuard HayCambios="@(() => _model.Modificado)" />
-
-    <MudForm @ref="_form">
-
-        <MudTextField Label="NIT"
-                      @bind-Value="_model.NumeroNit"
-                      Immediate="true" 
-                      Disabled="true" />
-
-        <MudTextField Label="Nombre de la Empresa"
-                      @bind-Value="_model.NombreEmpresa"
-                      Immediate="true" />
-
+@code {
+    private RenderFragment Campos => @<div>
+        <MudTextField Label="NIT" @bind-Value="_model.NumeroNit" Disabled="true" />
+        <MudTextField Label="Nombre de la Empresa" @bind-Value="_model.NombreEmpresa" />
         <MudSelect T="bool" Label="Empresa Activa" @bind-Value="_model.Activa">
             <MudSelectItem Value="true">Activa</MudSelectItem>
             <MudSelectItem Value="false">Inactiva</MudSelectItem>
         </MudSelect>
-
-        <MudText Typo="Typo.caption" Class="mt-2">Modificado: @_model.Modificado</MudText>
-
-        <MudButton Color="Color.Primary" OnClick="Actualizar">Guardar</MudButton>
-        <MudButton Color="Color.Secondary" OnClick="Cancelar">Cancelar</MudButton>
-    </MudForm>
-</MudPaper>
-
-
-
+    </div>;
+}

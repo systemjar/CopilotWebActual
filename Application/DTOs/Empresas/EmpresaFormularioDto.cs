@@ -1,6 +1,7 @@
-﻿using System.ComponentModel;
+﻿using Application.DTOs.Common;
+using System.ComponentModel;
 
-public class EmpresaFormularioDto : INotifyPropertyChanged
+public class EmpresaFormularioDto : INotifyPropertyChanged, IFormularioDto
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
