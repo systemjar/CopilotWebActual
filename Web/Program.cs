@@ -2,23 +2,45 @@ using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Application.Services.Empresas;
 using Application.Validators.Empresas;
-using Domain.Repositories.Empresas;
-using Domain.Repositories.Genericos;
+using Domain.Interfaces.Empresas;
+using Domain.Interfaces.Genericos;
 using FluentValidation;
 using Infrastructure.Data;
-using Infrastructure.Persistence.Repositories.Empresas;
-using Infrastructure.Persistence.Repositories.Genericos;
+using Infrastructure.Repositories.Empresas;
+using Infrastructure.Repositories.Genericos;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using Presentation.WebApp.Shared.Services;
 using Web.Components;
+using Web.Components.Auth;
 using Web.Components.Common.Services;
+using Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
 
 // Logging
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+
+builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
+
+builder.Services.AddScoped<AuthenticationProviderJWT>();
+builder.Services.AddScoped<Web.Services.AuthStateService>();
+builder.Services.AddScoped<AuthenticationStateProvider, AuthenticationProviderJWT>(x => x.GetRequiredService<AuthenticationProviderJWT>());
+builder.Services.AddScoped<ILoginService, AuthenticationProviderJWT>(x => x.GetRequiredService<AuthenticationProviderJWT>());
+
+// Registrar HttpClient para consumir la API
+builder.Services.AddHttpClient("ApiClient", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7238"); // URL de tu API
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
 
 // DbContext
 builder.Services.AddDbContext<AppDbContext>(options =>

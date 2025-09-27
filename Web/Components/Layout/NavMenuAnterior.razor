@@ -1,0 +1,41 @@
+﻿@using Web.Components.Common
+@using Web.Components.Common.Services
+@inject EstadoDeFormularioService Estado
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Web</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        <div class="nav-item px-3">
+            <NavLinkProtegido Texto="Empresas"
+                              RutaDestino="/empresas"
+                              IconoHtml='<span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>'
+                              HayCambios="@(() => Estado.HayCambios)" />
+        </div>
+
+
+        <div class="nav-item px-3">
+            @*  <NavLink class="nav-link" href="counter">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
+            </NavLink> *@
+
+            <NavLinkProtegido Texto="Counter"
+                              RutaDestino="/counter"
+                              Icon="@Icons.Material.Filled.Business"
+                              HayCambios="@(() => Estado.HayCambios)" />
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            </NavLink>
+        </div>
+    </nav>
+</div>
+
