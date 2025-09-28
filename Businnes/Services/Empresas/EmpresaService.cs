@@ -3,6 +3,7 @@ using Application.DTOs.Empresas;
 using Businnes.Common;
 using Domain.Common;
 using Domain.Entities.Empresas;
+using Domain.Interfaces.Common;
 using Domain.Interfaces.Empresas;
 using FluentValidation;
 using Infrastructure.Data;
@@ -15,19 +16,22 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
     private readonly IValidator<CrearEmpresaDto> _crearValidator;
     private readonly IValidator<ActualizarEmpresaDto> _actualizarValidator;
     private readonly AppDbContext _context;
+    private readonly IAuditLogger _audit;
 
     public EmpresaService(
     AppDbContext context,
     IEmpresaRepository repo,
     IValidator<CrearEmpresaDto> crearValidator,
     IValidator<ActualizarEmpresaDto> actualizarValidator,
-    ILogger<ServiceBase<Empresa, EmpresaDetalleDto>> logger
+    ILogger<ServiceBase<Empresa, EmpresaDetalleDto>> logger,
+    IAuditLogger auditLogger
 ) : base(repo, logger)
     {
         _repo = repo;
         _crearValidator = crearValidator;
         _actualizarValidator = actualizarValidator;
         _context = context;
+        _audit = auditLogger;
     }
 
     public override EmpresaDetalleDto MapToDto(Empresa entity) => new()
@@ -64,6 +68,8 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
 
             Logger.LogInformation("Empresa creada: {Nombre} - NIT: {Nit}", dto.NombreEmpresa, dto.NumeroNit);
 
+            await _audit.LogAsync("Empresa", "Create", $"Empresa creada: {creada.NombreEmpresa}", creada.Id);
+
             return ActionResponse<EmpresaDetalleDto>.Success(MapToDto(creada), 201);
         }
         catch (ValidationException ex)
@@ -95,6 +101,8 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
             var actualizada = await _repo.UpdateAsync(empresa);
 
             Logger.LogInformation("Empresa actualizada: {Id} - {Nombre}", dto.Id, dto.NombreEmpresa);
+
+            await _audit.LogAsync("Empresa", "Update", $"Empresa actualizada: {dto.NombreEmpresa}", dto.Id);
 
             return ActionResponse<EmpresaDetalleDto>.Success(MapToDto(actualizada));
         }
@@ -146,9 +154,11 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
         try
         {
             var dto = await base.GetByIdAsync(id);
-            //var dto = await GetByIdAsync(id);
+
             if (dto == null)
                 return ActionResponse<EmpresaDetalleDto>.Failure("Empresa no encontrada", 404);
+
+            await _audit.LogAsync("Empresa", "Read", $"Consulta de empresa con ID: {id}", id);
 
             return ActionResponse<EmpresaDetalleDto>.Success(dto);
         }
@@ -164,12 +174,14 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
         try
         {
             var eliminado = await base.DeleteAsync(id);
-            //var eliminado = await DeleteAsync(id);
 
             if (!eliminado)
                 return ActionResponse<bool>.Failure("Empresa no encontrada", 404);
 
             Logger.LogInformation("Empresa eliminada: ID {Id}", id);
+
+            await _audit.LogAsync("Empresa", "Delete", $"Empresa eliminada con ID: {id}", id);
+
             return ActionResponse<bool>.Success(true);
         }
         catch (Exception ex)

@@ -2,9 +2,11 @@ using Application.DTOs.Empresas;
 using Application.Interfaces.Empresas;
 using Application.Services.Empresas;
 using Application.Validators.Empresas;
+using Domain.Interfaces.Common;
 using Domain.Interfaces.Empresas;
 using Domain.Interfaces.Genericos;
 using FluentValidation;
+using Infrastructure.Common;
 using Infrastructure.Data;
 using Infrastructure.Repositories.Empresas;
 using Infrastructure.Repositories.Genericos;
@@ -53,6 +55,9 @@ builder.Services.AddScoped<IValidator<ActualizarEmpresaDto>, ActualizarEmpresaDt
 builder.Services.AddScoped<ConfirmDialogService>();
 builder.Services.AddScoped<EstadoDeFormularioService>();
 builder.Services.AddScoped<EmpresaGridService>();
+
+// AuditLogger
+builder.Services.AddScoped<IAuditLogger, AuditLogger>();
 
 //Repositorios
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
