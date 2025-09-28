@@ -21,7 +21,7 @@ namespace Infrastructure.Repositories.Users
             return user;
         }
 
-        public Task DeleteAsync(int id)
+        public Task DeleteAsync(Guid id)
         {
             throw new NotImplementedException();
         }
@@ -31,7 +31,7 @@ namespace Infrastructure.Repositories.Users
             return await _context.Users.ToListAsync();
         }
 
-        public async Task<User> GetByIdAsync(int id)
+        public async Task<User> GetByIdAsync(Guid id)
         {
             var user = await _context.Users.FindAsync(id);
             return user!;

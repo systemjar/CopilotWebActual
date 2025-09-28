@@ -1,19 +1,18 @@
-﻿using Domain.Interfaces.Genericos;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using Application.Interfaces.Genericos;
+using Domain.Interfaces.Genericos;
+using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
-namespace Application.Interfaces.Genericos
+namespace Businnes.Common
 {
-    public abstract class ServiceBase<TEntity, TDto> : IServiceBase<TDto>
+    public abstract class ServiceBase<TEntity, TDto> : LoggedService<ServiceBase<TEntity, TDto>>, IServiceBase<TDto>
         where TEntity : class
         where TDto : class
     {
         protected readonly IRepository<TEntity> _repository;
 
-        public ServiceBase(IRepository<TEntity> repository)
+        protected ServiceBase(IRepository<TEntity> repository, ILogger<ServiceBase<TEntity, TDto>> logger)
+            : base(logger)
         {
             _repository = repository;
         }

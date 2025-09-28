@@ -9,7 +9,7 @@ namespace Domain.Entities.User
 {
     public class UserEmpresa
     {
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
         public Guid EmpresaId { get; set; }
 
         public User User { get; set; } = default!;

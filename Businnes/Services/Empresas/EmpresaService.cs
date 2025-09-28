@@ -1,7 +1,6 @@
 ﻿using Application.Common.Models;
 using Application.DTOs.Empresas;
-using Application.Interfaces.Empresas;
-using Application.Interfaces.Genericos;
+using Businnes.Common;
 using Domain.Common;
 using Domain.Entities.Empresas;
 using Domain.Interfaces.Empresas;
@@ -9,27 +8,25 @@ using FluentValidation;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System.Threading.Tasks;
 
-public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaService
+public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Application.Interfaces.Empresas.IEmpresaService
 {
     private readonly IEmpresaRepository _repo;
     private readonly IValidator<CrearEmpresaDto> _crearValidator;
     private readonly IValidator<ActualizarEmpresaDto> _actualizarValidator;
-    private readonly ILogger<EmpresaService> _logger;
     private readonly AppDbContext _context;
 
-    public EmpresaService(AppDbContext context,
-        IEmpresaRepository repo,
-        IValidator<CrearEmpresaDto> crearValidator,
-        IValidator<ActualizarEmpresaDto> actualizarValidator,
-        ILogger<EmpresaService> logger
-    ) : base(repo)
+    public EmpresaService(
+    AppDbContext context,
+    IEmpresaRepository repo,
+    IValidator<CrearEmpresaDto> crearValidator,
+    IValidator<ActualizarEmpresaDto> actualizarValidator,
+    ILogger<ServiceBase<Empresa, EmpresaDetalleDto>> logger
+) : base(repo, logger)
     {
         _repo = repo;
         _crearValidator = crearValidator;
         _actualizarValidator = actualizarValidator;
-        _logger = logger;
         _context = context;
     }
 
@@ -65,18 +62,18 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
 
             var creada = await _repo.CreateAsync(empresa);
 
-            _logger.LogInformation("Empresa creada: {Nombre} - NIT: {Nit}", dto.NombreEmpresa, dto.NumeroNit);
+            Logger.LogInformation("Empresa creada: {Nombre} - NIT: {Nit}", dto.NombreEmpresa, dto.NumeroNit);
 
             return ActionResponse<EmpresaDetalleDto>.Success(MapToDto(creada), 201);
         }
         catch (ValidationException ex)
         {
-            _logger.LogWarning("Validación fallida al crear empresa: {Errores}", ex.Errors);
+            Logger.LogWarning("Validación fallida al crear empresa: {Errores}", ex.Errors);
             return ActionResponse<EmpresaDetalleDto>.Failure("Error de validación");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error inesperado al crear empresa");
+            Logger.LogError(ex, "Error inesperado al crear empresa");
             return ActionResponse<EmpresaDetalleDto>.Failure("Error interno");
         }
     }
@@ -97,42 +94,21 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
 
             var actualizada = await _repo.UpdateAsync(empresa);
 
-            _logger.LogInformation("Empresa actualizada: {Id} - {Nombre}", dto.Id, dto.NombreEmpresa);
+            Logger.LogInformation("Empresa actualizada: {Id} - {Nombre}", dto.Id, dto.NombreEmpresa);
 
             return ActionResponse<EmpresaDetalleDto>.Success(MapToDto(actualizada));
         }
         catch (ValidationException ex)
         {
-            _logger.LogWarning("Validación fallida al actualizar empresa: {Errores}", ex.Errors);
+            Logger.LogWarning("Validación fallida al actualizar empresa: {Errores}", ex.Errors);
             return ActionResponse<EmpresaDetalleDto>.Failure("Error de validación");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error al actualizar empresa con ID {dto.Id}");
+            Logger.LogError(ex, $"Error al actualizar empresa con ID {dto.Id}");
             return ActionResponse<EmpresaDetalleDto>.Failure("Error interno");
         }
     }
-
-    //public async Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, CancellationToken token)
-    //{
-    //    var query = _context.Empresas
-    //        .OrderBy(e => e.NombreEmpresa)
-    //        .Skip(page * pageSize)
-    //        .Take(pageSize);
-
-    //    var total = await _context.Empresas.CountAsync(token);
-    //    var entities = await query.ToListAsync(token);
-
-    //    var dtoList = entities.Select(e => new EmpresaDetalleDto
-    //    {
-    //        Id = e.Id,
-    //        NumeroNit = e.NumeroNit,
-    //        NombreEmpresa = e.NombreEmpresa,
-    //        Activa = e.Activa
-    //    }).ToList();
-
-    //    return ActionResponse<List<EmpresaDetalleDto>>.Success(dtoList, total);
-    //}
 
     public async Task<ActionResponse<List<EmpresaDetalleDto>>> GetEmpresasAsync(int page, int pageSize, FiltroTabla filtro, CancellationToken token)
     {
@@ -170,6 +146,7 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
         try
         {
             var dto = await base.GetByIdAsync(id);
+            //var dto = await GetByIdAsync(id);
             if (dto == null)
                 return ActionResponse<EmpresaDetalleDto>.Failure("Empresa no encontrada", 404);
 
@@ -177,7 +154,7 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error al obtener empresa con ID {id}");
+            Logger.LogError(ex, $"Error al obtener empresa con ID {id}");
             return ActionResponse<EmpresaDetalleDto>.Failure("Error interno");
         }
     }
@@ -187,16 +164,17 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, IEmpresaS
         try
         {
             var eliminado = await base.DeleteAsync(id);
+            //var eliminado = await DeleteAsync(id);
 
             if (!eliminado)
                 return ActionResponse<bool>.Failure("Empresa no encontrada", 404);
 
-            _logger.LogInformation("Empresa eliminada: ID {Id}", id);
+            Logger.LogInformation("Empresa eliminada: ID {Id}", id);
             return ActionResponse<bool>.Success(true);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error al eliminar empresa con ID {id}");
+            Logger.LogError(ex, $"Error al eliminar empresa con ID {id}");
             return ActionResponse<bool>.Failure("Error interno");
         }
     }

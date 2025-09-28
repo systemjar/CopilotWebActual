@@ -12,7 +12,7 @@ namespace Web.Components.Auth
     {
         private readonly IJSRuntime js = js;
         private readonly HttpClient httpClient = httpClient;
-        private bool isInitialized = false;
+        //private bool isInitialized = false;
 
         public static readonly string TOKENKEY = "TOKENKEY";
 
@@ -26,7 +26,7 @@ namespace Web.Components.Auth
 
         public async Task InitializedAsync()
         {
-            isInitialized = true;
+            //isInitialized = true;
             var authState = await GetAuthenticationStateAsync();
             NotifyAuthenticationStateChanged(Task.FromResult(authState));
         }

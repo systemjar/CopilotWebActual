@@ -9,7 +9,7 @@ namespace Domain.Interfaces.Users
 {
     public interface IUserRepository
     {
-        Task<User> GetByIdAsync(int id);
+        Task<User> GetByIdAsync(Guid id);
 
         Task<IEnumerable<User>> GetAllAsync();
 
@@ -17,7 +17,7 @@ namespace Domain.Interfaces.Users
 
         Task<User> UpdateAsync(User user);
 
-        Task DeleteAsync(int id);
+        Task DeleteAsync(Guid id);
 
         Task<User> GetUserByEmail(string email);
     }

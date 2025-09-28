@@ -50,11 +50,9 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.User.User", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -86,8 +84,8 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.User.UserEmpresa", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("EmpresaId")
                         .HasColumnType("uniqueidentifier");
