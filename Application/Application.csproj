@@ -18,4 +18,8 @@
     <ProjectReference Include="..\Infrastucture\Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Interfaces\Common\" />
+  </ItemGroup>
+
 </Project>

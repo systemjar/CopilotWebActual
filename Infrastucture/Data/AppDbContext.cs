@@ -1,4 +1,5 @@
-﻿using Domain.Entities.Empresas;
+﻿using Domain.Entities.Common;
+using Domain.Entities.Empresas;
 using Domain.Entities.User;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -7,6 +8,8 @@ namespace Infrastructure.Data
 {
     public class AppDbContext : DbContext
     {
+        public DbSet<AuditLog> AuditLogs { get; set; }
+
         public DbSet<User> Users { get; set; }
 
         public DbSet<Empresa> Empresas { get; set; }
