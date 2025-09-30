@@ -1,0 +1,46 @@
+﻿@page "/modulos"
+@using Application.DTOs.Access
+@using Application.DTOs.Access.Modulos
+@using Application.Services.Access
+@using Domain.Entities.Access
+@using Web.Components.Common.Grids
+@inject ModuloGridService moduloGridService
+@inject NavigationManager Navigation
+@inject IModuloService ModuloService
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@attribute [Authorize]
+@inherits ModulosListBase
+
+<MudPaper Class="pa-4" mb-4>
+    <MudGrid Class="mb-4" AlignItems="Center">
+        <MudItem xs="12" sm="4">
+            <MudText Typo="Typo.h5">Listado de Módulos</MudText>
+        </MudItem>
+    </MudGrid>
+
+    <MudPaper Class="pa-4 mb-4" Style="display: flex; justify-content: flex-start;">
+        <MudButton OnClick="NuevoModulo" Variant="Variant.Filled" Color="Color.Primary">
+            Nuevo Módulo
+        </MudButton>
+    </MudPaper>
+
+    <GridComponentBase TEntity="Modulo" TDto="ModuloDto" Servicio="moduloGridService" @ref="_gridModulos">
+        <PropertyColumn T="ModuloDto" TProperty="string" Property="x => x.Nombre" Title="Nombre" />
+        <PropertyColumn T="ModuloDto" TProperty="string" Property="x => x.Descripcion" Title="Descripción" />
+
+        <TemplateColumn T="ModuloDto" Title="Acciones">
+            <CellTemplate Context="modulo">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                               Color="Color.Primary"
+                               Size="Size.Small"
+                               OnClick="@(() => EditarModulo(modulo.Item))" />
+
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                               Color="Color.Error"
+                               Size="Size.Small"
+                               OnClick="@(() => ConfirmarEliminacion(modulo.Item.Id))" />
+            </CellTemplate>
+        </TemplateColumn>
+    </GridComponentBase>
+</MudPaper>

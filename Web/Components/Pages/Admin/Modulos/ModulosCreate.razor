@@ -1,0 +1,23 @@
+﻿@page "/modulos/nuevo"
+@using Application.DTOs.Access
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+@inherits CrearModuloBase
+@attribute [Authorize]
+
+<MudPaper Class="pa-4">
+    <MudText Typo="Typo.h5">Nuevo Módulo</MudText>
+
+    <MudForm @ref="_form" Model="_model" Validated="OnValidated">
+        <MudTextField @bind-Value="_model.Nombre" Label="Nombre" Required="true" />
+        <MudTextField @bind-Value="_model.Descripcion" Label="Descripción" />
+
+        @if (_guardando)
+        {
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Medium" Class="mb-4" />
+        }
+
+        <MudButton Color="Color.Primary" OnClick="GuardarModulo" Disabled="@_guardando">Guardar</MudButton>
+        <MudButton Color="Color.Secondary" OnClick="Cancelar">Cancelar</MudButton>
+    </MudForm>
+</MudPaper>

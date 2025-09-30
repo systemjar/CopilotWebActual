@@ -18,7 +18,7 @@ namespace Infrastructure.Common
             _context = context;
         }
 
-        public async Task LogAsync(string entidad, string operacion, string descripcion, Guid? entidadId = null)
+        public async Task LogAsync(string entidad, string operacion, string descripcion, Guid? entidadId = null, string? usuario = null)
         {
             var log = new AuditLog
             {
@@ -26,8 +26,9 @@ namespace Infrastructure.Common
                 Entidad = entidad,
                 Operacion = operacion,
                 Descripcion = descripcion,
+                EntidadId = entidadId,
                 Fecha = DateTime.UtcNow,
-                EntidadId = entidadId
+                Usuario = usuario
             };
 
             _context.AuditLogs.Add(log);

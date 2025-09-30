@@ -1,9 +1,11 @@
 ﻿@page "/empresas/nueva"
 @using Application.DTOs.Empresas
+@using Microsoft.AspNetCore.Authorization
 @using MudBlazor
 @using Web.Components.Common
 @inherits CrearEmpresaBase
 @inject IJSRuntime JS
+@attribute [Authorize]
 
 <MudPaper Class="pa-4">
     <MudText Typo="Typo.h5">Nueva Empresa</MudText>

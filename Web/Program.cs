@@ -1,7 +1,14 @@
+using Application.DTOs.Access.Modulos;
 using Application.DTOs.Empresas;
+using Application.Interfaces.Access;
 using Application.Interfaces.Empresas;
+using Application.Interfaces.Users;
 using Application.Services.Empresas;
+using Application.Services.Users;
+using Application.Validators.Access;
 using Application.Validators.Empresas;
+using Application.Validators.Users;
+using Businnes.Services.Access;
 using Domain.Interfaces.Common;
 using Domain.Interfaces.Empresas;
 using Domain.Interfaces.Genericos;
@@ -28,6 +35,7 @@ builder.Services.AddRazorComponents()
 // Logging
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+builder.Logging.SetMinimumLevel(LogLevel.Information);
 
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
@@ -56,8 +64,16 @@ builder.Services.AddScoped<ConfirmDialogService>();
 builder.Services.AddScoped<EstadoDeFormularioService>();
 builder.Services.AddScoped<EmpresaGridService>();
 
+// Servicios Modulos
+builder.Services.AddScoped<IModuloService, ModuloService>();
+builder.Services.AddScoped<IValidator<CrearModuloDto>, CrearModuloDtoValidator>();
+builder.Services.AddScoped<IValidator<ActualizarModuloDto>, ActualizarModuloDtoValidator>();
+
 // AuditLogger
 builder.Services.AddScoped<IAuditLogger, AuditLogger>();
+
+// context para tener el nombre del usuario
+builder.Services.AddHttpContextAccessor();
 
 //Repositorios
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -65,6 +81,9 @@ builder.Services.AddScoped<IEmpresaRepository, EmpresaRepository>();
 
 // MudBlazor
 builder.Services.AddMudServices();
+
+//Fluent Validation
+builder.Services.AddValidatorsFromAssemblyContaining<UpdateUserDtoValidator>();
 
 // Blazor Server
 builder.Services.AddRazorPages();

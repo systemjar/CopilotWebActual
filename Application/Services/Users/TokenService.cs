@@ -10,25 +10,25 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Services
+namespace Application.Services.Users
 {
     public class TokenService(IConfiguration config) : ITokenService
     {
-        //private readonly string secretKey = config.GetSection("Jwt").GetValue<string>("key")!;
         private readonly string secretKey = config["Jwt:key"]!;
 
-        public string GenerateToken(User user)
+        public string GenerateToken(User user, List<Claim> claims)
         {
             var keyBytes = Encoding.ASCII.GetBytes(secretKey);
-            var claims = new ClaimsIdentity();
-            claims.AddClaim(new Claim(ClaimTypes.Name, user.Email));
-            claims.AddClaim(new Claim(ClaimTypes.Role, user.Role.ToString()));
-            claims.AddClaim(new Claim("Nombre", user.Name));
+            // 🔹 Claims base del usuario
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
+            claims.Add(new Claim(ClaimTypes.Email, user.Email));
+            claims.Add(new Claim("Nombre", user.Name));
+            claims.Add(new Claim("EsAdministradorGlobal", user.EsAdministradorGlobal.ToString()));
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                Subject = claims,
-                Expires = DateTime.UtcNow.AddMonths(1),
+                Subject = new ClaimsIdentity(claims),
+                Expires = DateTime.UtcNow.AddDays(1),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(keyBytes), SecurityAlgorithms.HmacSha256)
             };
 

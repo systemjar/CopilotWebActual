@@ -46,6 +46,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Usuario")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("AuditLogs");
@@ -57,7 +60,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("Activa")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("NombreEmpresa")
                         .IsRequired()
@@ -77,6 +82,71 @@ namespace Infrastructure.Migrations
                     b.ToTable("Empresas");
                 });
 
+            modelBuilder.Entity("Domain.Entities.User.Modulo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Modulos");
+                });
+
+            modelBuilder.Entity("Domain.Entities.User.PermisoModulo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ModuloId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModuloId");
+
+                    b.ToTable("PermisosModulos");
+                });
+
+            modelBuilder.Entity("Domain.Entities.User.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Nivel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Roles");
+                });
+
             modelBuilder.Entity("Domain.Entities.User.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -87,6 +157,9 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("EsAdministradorGlobal")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("Estado")
                         .HasColumnType("bit");
@@ -100,59 +173,222 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            Email = "admin@miapp.com",
+                            EsAdministradorGlobal = true,
+                            Estado = true,
+                            Name = "Administrador",
+                            PasswordHash = "$2a$11$fuy8.HzYypI5Aeub83DLu.SH5iMvqFlDljyWD4VZDR9V9FFm2SJzG"
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.User.UserEmpresa", b =>
                 {
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("EmpresaId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("UserId", "EmpresaId");
+                    b.Property<Guid?>("EmpresaId1")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UserId1")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("EmpresaId");
 
+                    b.HasIndex("EmpresaId1");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId1");
+
                     b.ToTable("UsersEmpresas");
+                });
+
+            modelBuilder.Entity("Domain.Entities.User.UserModulo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ModuloId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UserId1")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModuloId");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId1");
+
+                    b.ToTable("UsersModulos");
+                });
+
+            modelBuilder.Entity("Domain.Entities.User.UserPermiso", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PermisoModuloId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UserId1")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PermisoModuloId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId1");
+
+                    b.ToTable("UsersPermisos");
+                });
+
+            modelBuilder.Entity("Domain.Entities.User.PermisoModulo", b =>
+                {
+                    b.HasOne("Domain.Entities.User.Modulo", "Modulo")
+                        .WithMany("Permisos")
+                        .HasForeignKey("ModuloId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Modulo");
                 });
 
             modelBuilder.Entity("Domain.Entities.User.UserEmpresa", b =>
                 {
                     b.HasOne("Domain.Entities.Empresas.Empresa", "Empresa")
-                        .WithMany("Users")
+                        .WithMany()
                         .HasForeignKey("EmpresaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Domain.Entities.User.User", "User")
+                    b.HasOne("Domain.Entities.Empresas.Empresa", null)
                         .WithMany("UsersEmpresas")
+                        .HasForeignKey("EmpresaId1");
+
+                    b.HasOne("Domain.Entities.User.User", "User")
+                        .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Domain.Entities.User.User", null)
+                        .WithMany("UsersEmpresas")
+                        .HasForeignKey("UserId1");
 
                     b.Navigation("Empresa");
 
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.User.UserModulo", b =>
+                {
+                    b.HasOne("Domain.Entities.User.Modulo", "Modulo")
+                        .WithMany()
+                        .HasForeignKey("ModuloId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User.User", null)
+                        .WithMany("UsersModulos")
+                        .HasForeignKey("UserId1");
+
+                    b.Navigation("Modulo");
+
+                    b.Navigation("Role");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.User.UserPermiso", b =>
+                {
+                    b.HasOne("Domain.Entities.User.PermisoModulo", "PermisoModulo")
+                        .WithMany()
+                        .HasForeignKey("PermisoModuloId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User.User", null)
+                        .WithMany("UsersPermisos")
+                        .HasForeignKey("UserId1");
+
+                    b.Navigation("PermisoModulo");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.Empresas.Empresa", b =>
                 {
-                    b.Navigation("Users");
+                    b.Navigation("UsersEmpresas");
+                });
+
+            modelBuilder.Entity("Domain.Entities.User.Modulo", b =>
+                {
+                    b.Navigation("Permisos");
                 });
 
             modelBuilder.Entity("Domain.Entities.User.User", b =>
                 {
                     b.Navigation("UsersEmpresas");
+
+                    b.Navigation("UsersModulos");
+
+                    b.Navigation("UsersPermisos");
                 });
 #pragma warning restore 612, 618
         }

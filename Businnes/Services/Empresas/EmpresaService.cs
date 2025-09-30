@@ -9,6 +9,7 @@ using FluentValidation;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Http;
 
 public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Application.Interfaces.Empresas.IEmpresaService
 {
@@ -17,6 +18,9 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
     private readonly IValidator<ActualizarEmpresaDto> _actualizarValidator;
     private readonly AppDbContext _context;
     private readonly IAuditLogger _audit;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+
+    private string UsuarioActual => _httpContextAccessor.HttpContext?.User?.Identity?.Name ?? "Anonimo";
 
     public EmpresaService(
     AppDbContext context,
@@ -24,7 +28,9 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
     IValidator<CrearEmpresaDto> crearValidator,
     IValidator<ActualizarEmpresaDto> actualizarValidator,
     ILogger<ServiceBase<Empresa, EmpresaDetalleDto>> logger,
-    IAuditLogger auditLogger
+    IAuditLogger auditLogger,
+    IHttpContextAccessor httpContextAccessor
+
 ) : base(repo, logger)
     {
         _repo = repo;
@@ -32,6 +38,7 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
         _actualizarValidator = actualizarValidator;
         _context = context;
         _audit = auditLogger;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public override EmpresaDetalleDto MapToDto(Empresa entity) => new()
@@ -66,9 +73,9 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
 
             var creada = await _repo.CreateAsync(empresa);
 
-            Logger.LogInformation("Empresa creada: {Nombre} - NIT: {Nit}", dto.NombreEmpresa, dto.NumeroNit);
+            Logger.LogInformation("Empresa creada: {Nombre} - NIT: {Nit} Usuario {usuario}", dto.NombreEmpresa, dto.NumeroNit, UsuarioActual);
 
-            await _audit.LogAsync("Empresa", "Create", $"Empresa creada: {creada.NombreEmpresa}", creada.Id);
+            await _audit.LogAsync("Empresa", "Create", $"Empresa creada: {creada.NombreEmpresa}", creada.Id, UsuarioActual);
 
             return ActionResponse<EmpresaDetalleDto>.Success(MapToDto(creada), 201);
         }
@@ -100,9 +107,9 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
 
             var actualizada = await _repo.UpdateAsync(empresa);
 
-            Logger.LogInformation("Empresa actualizada: {Id} - {Nombre}", dto.Id, dto.NombreEmpresa);
+            Logger.LogInformation("Empresa actualizada: {Id} - {Nombre}  Usuario {usuario}", dto.Id, dto.NombreEmpresa, UsuarioActual);
 
-            await _audit.LogAsync("Empresa", "Update", $"Empresa actualizada: {dto.NombreEmpresa}", dto.Id);
+            await _audit.LogAsync("Empresa", "Update", $"Empresa actualizada: {dto.NombreEmpresa}", dto.Id, UsuarioActual);
 
             return ActionResponse<EmpresaDetalleDto>.Success(MapToDto(actualizada));
         }
@@ -158,7 +165,7 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
             if (dto == null)
                 return ActionResponse<EmpresaDetalleDto>.Failure("Empresa no encontrada", 404);
 
-            await _audit.LogAsync("Empresa", "Read", $"Consulta de empresa con ID: {id}", id);
+            await _audit.LogAsync("Empresa", "Read", $"Consulta de empresa con ID: {id}", id, UsuarioActual);
 
             return ActionResponse<EmpresaDetalleDto>.Success(dto);
         }
@@ -178,9 +185,9 @@ public class EmpresaService : ServiceBase<Empresa, EmpresaDetalleDto>, Applicati
             if (!eliminado)
                 return ActionResponse<bool>.Failure("Empresa no encontrada", 404);
 
-            Logger.LogInformation("Empresa eliminada: ID {Id}", id);
+            Logger.LogInformation("Empresa eliminada: ID {Id} Usuario {Usuario}", id, UsuarioActual);
 
-            await _audit.LogAsync("Empresa", "Delete", $"Empresa eliminada con ID: {id}", id);
+            await _audit.LogAsync("Empresa", "Delete", $"Empresa eliminada con ID: {id}", id, UsuarioActual);
 
             return ActionResponse<bool>.Success(true);
         }

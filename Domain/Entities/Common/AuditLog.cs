@@ -10,5 +10,6 @@ namespace Domain.Entities.Common
         public string Descripcion { get; set; } = string.Empty;     // Detalle técnico o funcional
         public Guid? EntidadId { get; set; }                        // ID de la entidad afectada
         public DateTime Fecha { get; set; } = DateTime.UtcNow;     // Fecha de la operación
+        public string? Usuario { get; set; } // Ej: "admin@empresa.com"
     }
 }

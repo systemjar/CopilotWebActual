@@ -4,9 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Interfaces.Empresas
+namespace Application.DTOs.Users
 {
-    internal class Prueba
+    public class AssignEmpresaDto
     {
+        public Guid EmpresaId { get; set; }
     }
 }

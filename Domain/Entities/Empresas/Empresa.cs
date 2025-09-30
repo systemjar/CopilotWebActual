@@ -15,6 +15,6 @@ namespace Domain.Entities.Empresas
         public string NumeroNit { get; set; } = string.Empty;
         public string NombreEmpresa { get; set; } = string.Empty;
         public bool Activa { get; set; }
-        public virtual ICollection<UserEmpresa> Users { get; set; } = new List<UserEmpresa>();
+        public virtual ICollection<UserEmpresa> UsersEmpresas { get; set; } = new List<UserEmpresa>();
     }
 }

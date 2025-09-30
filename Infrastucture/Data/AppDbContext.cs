@@ -8,17 +8,15 @@ namespace Infrastructure.Data
 {
     public class AppDbContext : DbContext
     {
-        public DbSet<AuditLog> AuditLogs { get; set; }
-
-        public DbSet<User> Users { get; set; }
-
-        public DbSet<Empresa> Empresas { get; set; }
-
-        public DbSet<UserEmpresa> UsersEmpresas { get; set; }
-
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-        {
-        }
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+        public DbSet<User> Users => Set<User>();
+        public DbSet<Empresa> Empresas => Set<Empresa>();
+        public DbSet<UserEmpresa> UsersEmpresas => Set<UserEmpresa>();
+        public DbSet<Modulo> Modulos => Set<Modulo>();
+        public DbSet<Role> Roles => Set<Role>();
+        public DbSet<UserModulo> UsersModulos => Set<UserModulo>();
+        public DbSet<PermisoModulo> PermisosModulos => Set<PermisoModulo>();
+        public DbSet<UserPermiso> UsersPermisos => Set<UserPermiso>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -50,21 +48,99 @@ namespace Infrastructure.Data
 
                 entity.Property(e => e.Activa)
                     .IsRequired();
+
+                entity.Property(e => e.Activa).HasDefaultValue(true);
             });
 
-            // Configuración de UserEmpresa (relación muchos-a-muchos)
-            modelBuilder.Entity<UserEmpresa>()
-                .HasKey(ue => new { ue.UserId, ue.EmpresaId });
+            // 🔹 UserEmpresa
+            modelBuilder.Entity<UserEmpresa>(entity =>
+            {
+                entity.HasKey(ue => ue.Id);
 
-            modelBuilder.Entity<UserEmpresa>()
-                .HasOne(ue => ue.User)
-                .WithMany(u => u.UsersEmpresas)
-                .HasForeignKey(ue => ue.UserId);
+                entity.HasOne(ue => ue.User)
+                      .WithMany()
+                      .HasForeignKey(ue => ue.UserId)
+                      .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<UserEmpresa>()
-                .HasOne(ue => ue.Empresa)
-                .WithMany(e => e.Users)
-                .HasForeignKey(ue => ue.EmpresaId);
+                entity.HasOne(ue => ue.Empresa)
+                      .WithMany()
+                      .HasForeignKey(ue => ue.EmpresaId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // 🔹 UserModulo: acceso por módulo con rol específico
+            modelBuilder.Entity<Modulo>(entity =>
+            {
+                entity.HasKey(m => m.Id);
+                entity.Property(m => m.Nombre).IsRequired().HasMaxLength(100);
+            });
+
+            // 🔹 UserPermiso
+            modelBuilder.Entity<UserPermiso>(entity =>
+            {
+                entity.HasKey(up => up.Id);
+
+                entity.HasOne(up => up.User)
+                      .WithMany()
+                      .HasForeignKey(up => up.UserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(up => up.PermisoModulo)
+                      .WithMany()
+                      .HasForeignKey(up => up.PermisoModuloId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // 🔹 Role: ligado a un módulo
+            modelBuilder.Entity<Role>(entity =>
+            {
+                entity.HasKey(r => r.Id);
+                entity.Property(r => r.Nombre).IsRequired().HasMaxLength(100);
+            });
+
+            // 🔹 PermisoModulo: ligado a un módulo
+            modelBuilder.Entity<PermisoModulo>(entity =>
+            {
+                entity.HasKey(p => p.Id);
+                entity.Property(p => p.Nombre).IsRequired().HasMaxLength(100);
+
+                entity.HasOne(p => p.Modulo)
+                      .WithMany(m => m.Permisos)
+                      .HasForeignKey(p => p.ModuloId)
+                      .OnDelete(DeleteBehavior.Restrict); // 👈 evita ciclos
+            });
+
+            // 🔹 UserModulo
+            modelBuilder.Entity<UserModulo>(entity =>
+            {
+                entity.HasKey(um => um.Id);
+
+                entity.HasOne(um => um.User)
+                      .WithMany()
+                      .HasForeignKey(um => um.UserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(um => um.Modulo)
+                      .WithMany()
+                      .HasForeignKey(um => um.ModuloId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(um => um.Role)
+                      .WithMany()
+                      .HasForeignKey(um => um.RoleId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // 🔹 Seed del usuario Admin
+            modelBuilder.Entity<User>().HasData(new User
+            {
+                Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
+                Name = "Administrador",
+                Email = "admin@miapp.com",
+                PasswordHash = "$2a$11$fuy8.HzYypI5Aeub83DLu.SH5iMvqFlDljyWD4VZDR9V9FFm2SJzG", // ← reemplazar por el hash real
+                Estado = true,
+                EsAdministradorGlobal = true
+            });
 
             base.OnModelCreating(modelBuilder);
         }

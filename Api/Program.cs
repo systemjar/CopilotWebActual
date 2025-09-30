@@ -1,5 +1,4 @@
 using Application.Interfaces.Users;
-using Application.Services;
 using Businnes.Interfaces;
 using Businnes.Services.Users;
 using Domain.Interfaces.Users;
@@ -11,6 +10,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.AspNetCore.Builder;
+using Application.Services.Users;
+using Microsoft.AspNetCore.Authorization;
+using Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 // Servicios
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IUserAccessService, UserAccessService>();
 
 // Autenticacion Jwt
 var key = builder.Configuration["Jwt:key"];
@@ -48,10 +51,17 @@ builder.Services.AddAuthentication(config =>
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero,
             RoleClaimType = "role",
+            ValidIssuer = "https://auth.miapp.com",
+            ValidAudience = "miapp-api",
             IssuerSigningKey = new SymmetricSecurityKey
             (Encoding.UTF8.GetBytes(key!))
         };
     });
+
+builder.Services.AddAuthorization(options =>
+{
+    Infrastructure.Security.AuthorizationPolicies.RegisterPolicies(options);
+});
 
 // Swagger
 builder.Services.AddSwaggerGen(c =>

@@ -16,7 +16,7 @@ namespace Businnes.Mappers.Users
             Id = user.Id,
             Name = user.Name,
             Email = user.Email,
-            Role = user.Role.ToString(),
+            //Role = user.Role.ToString(),
             Estado = user.Estado
         };
 
@@ -27,7 +27,7 @@ namespace Businnes.Mappers.Users
                 Name = dto.Name,
                 Email = dto.Email,
                 PasswordHash = dto.Password,
-                Role = dto.Role, // ✅ ya es un enum, no hay que parsear
+                //Role = dto.Role, // ✅ ya es un enum, no hay que parsear
                 Estado = true
             };
         }
@@ -36,7 +36,7 @@ namespace Businnes.Mappers.Users
         {
             user.Name = dto.Name;
             user.Email = dto.Email;
-            user.Role = Enum.Parse<Role>(dto.Role);
+            //user.Role = Enum.Parse<Role>(dto.Role);
             user.Estado = dto.Estado;
         }
     }

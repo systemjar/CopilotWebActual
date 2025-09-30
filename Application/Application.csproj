@@ -19,6 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="DTOs\Access\PermisosModulos\" />
+    <Folder Include="DTOs\Access\Roles\" />
     <Folder Include="Interfaces\Common\" />
   </ItemGroup>
 

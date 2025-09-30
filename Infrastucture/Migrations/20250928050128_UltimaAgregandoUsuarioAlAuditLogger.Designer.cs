@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250928035505_AuditLogger")]
-    partial class AuditLogger
+    [Migration("20250928050128_UltimaAgregandoUsuarioAlAuditLogger")]
+    partial class UltimaAgregandoUsuarioAlAuditLogger
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -47,6 +47,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("Operacion")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Usuario")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

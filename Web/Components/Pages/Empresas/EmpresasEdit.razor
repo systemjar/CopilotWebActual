@@ -1,7 +1,9 @@
 ﻿@page "/empresas/editar/{Id:guid}"
+@attribute [Authorize]
 
 @using Application.DTOs.Empresas
 @using Application.Interfaces.Empresas
+@using Microsoft.AspNetCore.Authorization
 @using Web.Components.Common.Formularios
 @using Web.Components.Common.Services
 @inject IEmpresaService EmpresaService

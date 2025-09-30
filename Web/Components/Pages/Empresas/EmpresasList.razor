@@ -1,5 +1,6 @@
 ﻿@page "/empresas"
 @using Application.Services.Empresas
+@using Microsoft.AspNetCore.Authorization
 @using MudBlazor
 @using MudBlazor.Components
 @inherits EmpresasBase
@@ -8,6 +9,8 @@
 @using Domain.Entities.Empresas
 @using Web.Components.Common.Grids
 @inject EmpresaGridService empresaGridService
+@attribute [Authorize]
+
 
 
 <MudPaper Class="pa-4" mb-4>
